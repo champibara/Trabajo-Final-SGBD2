@@ -1,0 +1,131 @@
+/// Poblacion por departamento al 30 de junio, 2021-2025: total, de 15 anos o mas y de 14 anos o mas estimada (INEI, Lib1722 cap. 2).
+table Poblacion_Departamento
+	lineageTag: e3b52e8e-6ddf-498f-a640-8d377ba53aea
+
+	column COD_DEPARTAMENTO
+		dataType: string
+		isHidden
+		lineageTag: 5db73513-f7e0-4ed2-9866-6a044f9bac03
+		summarizeBy: none
+		sourceColumn: COD_DEPARTAMENTO
+
+	column DEPARTAMENTO_INEI
+		dataType: string
+		isHidden
+		lineageTag: ad68bac6-2229-455e-8a77-117904ae1612
+		summarizeBy: none
+		sourceColumn: DEPARTAMENTO_INEI
+
+	column ANIO
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0ca3e6b8-5209-4985-a86b-f5c193dc6aaf
+		summarizeBy: none
+		sourceColumn: ANIO
+
+	column POB_TOTAL
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9ca048e8-f3d7-4dcc-b36a-007ebf671259
+		summarizeBy: sum
+		sourceColumn: POB_TOTAL
+
+	column POB_15_MAS
+		dataType: int64
+		formatString: #,0
+		lineageTag: 593c896c-9b32-4a98-aa68-39b371356bed
+		summarizeBy: sum
+		sourceColumn: POB_15_MAS
+
+	/// 15 anos o mas mas una quinta parte del grupo 10-14. Estimacion del equipo.
+	column POB_14_MAS_EST
+		dataType: int64
+		formatString: #,0
+		lineageTag: 41632092-179b-4600-9704-66f650d30364
+		summarizeBy: sum
+		sourceColumn: POB_14_MAS_EST
+
+	partition Poblacion_Departamento = m
+		mode: import
+		source =
+				let
+				    // 1. Leer el XLSX original del INEI (Lib1722, capitulo 2)
+				    Source = Excel.Workbook(File.Contents(pRutaDatosINEI & "\cap0201.xlsx"), null, true),
+				    Sheet = Source{[Item = "POB. TOTAL 1995-2030", Kind = "Sheet"]}[Data],
+				
+				    // 2. Marcar el ano de cada bloque a partir de su titulo ("...SEGUN DEPARTAMENTO 2021")
+				    AddedYear = Table.AddColumn(
+				        Sheet,
+				        "ANIO",
+				        each
+				            let t = if [Column1] = null then "" else Text.Trim(Text.From([Column1])),
+				                y = if Text.Length(t) > 4 and Text.StartsWith(t, "PER") then Text.End(t, 4) else ""
+				            in if y <> "" and Text.Select(y, {"0".."9"}) = y then Number.FromText(y) else null,
+				        Int64.Type
+				    ),
+				    FilledYear = Table.FillDown(AddedYear, {"ANIO"}),
+				
+				    // 3. Conservar filas de departamento de 2021 a 2025 (excluye total nacional y encabezados)
+				    OnlyDepartments = Table.SelectRows(
+				        FilledYear,
+				        each [ANIO] <> null
+				             and [ANIO] >= 2021 and [ANIO] <= 2025
+				             and Value.Is([Column2], type number)
+				             and Text.Trim(Text.From([Column1])) <> "Total"
+				    ),
+				
+				    // 4. Codigo de departamento = posicion en el orden del INEI (01 Amazonas ... 25 Ucayali)
+				    Grouped = Table.Group(
+				        OnlyDepartments,
+				        {"ANIO"},
+				        {{"Filas", each Table.AddIndexColumn(_, "IDX", 1, 1, Int64.Type), type table}}
+				    ),
+				    Combined = Table.Combine(Grouped[Filas]),
+				
+				    // 5. Poblacion de 15 anos o mas (grupos 15-19 hasta 80 y mas)
+				    AddedAge15 = Table.AddColumn(
+				        Combined,
+				        "POB_15_MAS",
+				        each
+				            let r = _
+				            in List.Sum(List.Transform(
+				                {"Column6","Column7","Column8","Column9","Column10","Column11","Column12","Column13","Column14","Column15","Column16","Column17","Column18","Column19"},
+				                (n) => Record.Field(r, n)
+				            )),
+				        Int64.Type
+				    ),
+				
+				    // 6. Poblacion de 14 anos o mas estimada: 15+ mas 1/5 del grupo 10-14 (supuesto del equipo)
+				    AddedAge14 = Table.AddColumn(
+				        AddedAge15,
+				        "POB_14_MAS_EST",
+				        each Number.Round([POB_15_MAS] + [Column5] / 5, 0),
+				        Int64.Type
+				    ),
+				
+				    // 7. Columnas finales
+				    AddedCode = Table.AddColumn(
+				        AddedAge14,
+				        "COD_DEPARTAMENTO",
+				        each Text.PadStart(Text.From([IDX]), 2, "0"),
+				        type text
+				    ),
+				    AddedName = Table.AddColumn(
+				        AddedCode,
+				        "DEPARTAMENTO_INEI",
+				        each Text.Trim(Text.From([Column1])),
+				        type text
+				    ),
+				    Renamed = Table.RenameColumns(AddedName, {{"Column2", "POB_TOTAL"}}),
+				    Selected = Table.SelectColumns(
+				        Renamed,
+				        {"COD_DEPARTAMENTO", "DEPARTAMENTO_INEI", "ANIO", "POB_TOTAL", "POB_15_MAS", "POB_14_MAS_EST"}
+				    ),
+				    Typed = Table.TransformColumnTypes(
+				        Selected,
+				        {{"POB_TOTAL", Int64.Type}}
+				    )
+				in
+				    Typed
+

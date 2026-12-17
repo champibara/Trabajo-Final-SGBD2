@@ -1,0 +1,6 @@
+/// Vision nacional sin filtro por territorio. Para la direccion del MTPE. Los datos siguen siendo agregados: el modelo publicado no expone claves de persona.
+role Directivo_Nacional
+	modelPermission: read
+
+	annotation PBI_Id = e53ddc55fbff4ee19062a644d55d1e81
+

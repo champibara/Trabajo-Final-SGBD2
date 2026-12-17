@@ -1,0 +1,155 @@
+table Dim_Geografia
+	lineageTag: b308752c-383b-462f-b59a-010b8cd42e17
+
+	column UBIGEO
+		dataType: string
+		lineageTag: f546df36-3979-46c3-91e9-ce326ba14404
+		summarizeBy: none
+		sourceColumn: UBIGEO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pais = "Perú"
+		dataType: string
+		dataCategory: Country
+		lineageTag: 0617932b-67d6-4d3a-b77f-a998ece57b0b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Departamento
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: ce090337-83c8-4268-b793-3eedd4539d54
+		summarizeBy: none
+		sourceColumn: Departamento
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column PROVINCIA
+		dataType: string
+		lineageTag: e8d62abf-de40-4027-adbf-32d755c2eb0e
+		summarizeBy: none
+		sourceColumn: PROVINCIA
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DISTRITO
+		dataType: string
+		lineageTag: 1f974a66-e109-4454-b871-8767c1e5e1b3
+		summarizeBy: none
+		sourceColumn: DISTRITO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column COD_DEPARTAMENTO
+		dataType: string
+		lineageTag: 08229cb3-c4a0-40fb-a34a-bd7923bc1b0f
+		summarizeBy: none
+		sourceColumn: COD_DEPARTAMENTO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column COD_PROVINCIA
+		dataType: string
+		lineageTag: 9a5fc6be-744a-48c5-95a4-5abe690ae691
+		summarizeBy: none
+		sourceColumn: COD_PROVINCIA
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Geografia = m
+		mode: import
+		queryGroup: 03_Data_Mart
+		source =
+				let
+				    Source = Raw_Geografia,
+				
+				    // 1. Seleccionar atributos geográficos
+				    SelectedColumns = Table.SelectColumns(
+				        Source,
+				        {
+				            "UBIGEO_INEI",
+				            "Departamento",
+				            "Provincia",
+				            "Distrito"
+				        }
+				    ),
+				
+				    // 2. Limpiar textos
+				    CleanText = Table.TransformColumns(
+				        SelectedColumns,
+				        List.Transform(
+				            Table.ColumnNames(SelectedColumns),
+				            (col) => {
+				                col,
+				                each Text.Trim(_),
+				                type nullable text
+				            }
+				        )
+				    ),
+				
+				    // 3. Eliminar claves vacías
+				    FilteredRows = Table.SelectRows(
+				        CleanText,
+				        each [UBIGEO_INEI] <> null
+				            and [UBIGEO_INEI] <> ""
+				    ),
+				
+				    // 4. Normalizar UBIGEO
+				    NormalizedCode = Table.TransformColumns(
+				        FilteredRows,
+				        {
+				            {
+				                "UBIGEO_INEI",
+				                each Text.PadStart(_, 6, "0"),
+				                type text
+				            }
+				        }
+				    ),
+				
+				    // 5. Renombrar columnas
+				    RenamedColumns = Table.RenameColumns(
+				        NormalizedCode,
+				        {
+				            {"UBIGEO_INEI", "UBIGEO"},
+				            {"Departamento", "DEPARTAMENTO"},
+				            {"Provincia", "PROVINCIA"},
+				            {"Distrito", "DISTRITO"}
+				        }
+				    ),
+				
+				    // 6. Obtener código departamental
+				    AddedDepartmentCode = Table.AddColumn(
+				        RenamedColumns,
+				        "COD_DEPARTAMENTO",
+				        each Text.Start([UBIGEO], 2),
+				        type text
+				    ),
+				
+				    // 7. Obtener código provincial
+				    AddedProvinceCode = Table.AddColumn(
+				        AddedDepartmentCode,
+				        "COD_PROVINCIA",
+				        each Text.Start([UBIGEO], 4),
+				        type text
+				    ),
+				    #"Columnas con nombre cambiado" = Table.RenameColumns(AddedProvinceCode,{{"DEPARTAMENTO", "Departamento"}})
+				
+				in
+				    #"Columnas con nombre cambiado"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,89 @@
+table Dim_Ocupacion_CNO
+	lineageTag: affe72b8-19ea-4ee1-bed9-38bc9fb01d36
+
+	column COD_CNO
+		dataType: string
+		lineageTag: cd9b0ce5-3ee4-4db5-8a8b-51400ca2b07a
+		summarizeBy: none
+		sourceColumn: COD_CNO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column OCUPACION
+		dataType: string
+		lineageTag: d91425a7-1c89-401c-99fb-1aa73134f604
+		summarizeBy: none
+		sourceColumn: OCUPACION
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Ocupacion_CNO = m
+		mode: import
+		queryGroup: 03_Data_Mart
+		source =
+				let
+				    Source = Raw_CNO,
+				
+				    // 1. Seleccionar columnas
+				    SelectedColumns = Table.SelectColumns(
+				        Source,
+				        {
+				            "Código_CNO_2015",
+				            "Grupos_Primarios"
+				        }
+				    ),
+				
+				    // 2. Limpiar textos
+				    CleanText = Table.TransformColumns(
+				        SelectedColumns,
+				        {
+				            {"Código_CNO_2015",
+				                each Text.Trim(_),
+				                type nullable text},
+				
+				            {"Grupos_Primarios",
+				                each Text.Trim(_),
+				                type nullable text}
+				        }
+				    ),
+				
+				    // 3. Filtrar claves nulas
+				    FilteredRows = Table.SelectRows(
+				        CleanText,
+				        each [Código_CNO_2015] <> null
+				            and [Código_CNO_2015] <> ""
+				    ),
+				
+				    // 4. Normalizar códigos
+				    NormalizedCode = Table.TransformColumns(
+				        FilteredRows,
+				        {
+				            {"Código_CNO_2015",
+				                each Text.PadStart(_, 4, "0"),
+				                type text}
+				        }
+				    ),
+				
+				    // 5. Renombrar columnas
+				    RenamedColumns = Table.RenameColumns(
+				        NormalizedCode,
+				        {
+				            {"Código_CNO_2015", "COD_CNO"},
+				            {"Grupos_Primarios", "OCUPACION"}
+				        }
+				    ),
+				
+				    SortedRows = Table.Sort(
+				        RenamedColumns,
+				        {{"COD_CNO", Order.Ascending}}
+				    )
+				
+				in
+				    SortedRows
+
+	annotation PBI_ResultType = Table
+

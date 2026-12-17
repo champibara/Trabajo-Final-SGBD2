@@ -1,0 +1,78 @@
+table Dim_Educacion
+	lineageTag: fd78dab9-9f1b-4acc-9cfe-f27fc7568504
+
+	column ID_EDUCACION
+		dataType: int64
+		formatString: 0
+		lineageTag: 8fffa058-9291-45b2-9a4f-16cc146af0f5
+		summarizeBy: none
+		sourceColumn: ID_EDUCACION
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column NIVEL_EDUCATIVO
+		dataType: string
+		lineageTag: a262a514-e2ae-4546-8183-076a7ed75f94
+		summarizeBy: none
+		sourceColumn: NIVEL_EDUCATIVO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column GRUPO_EDUCATIVO
+		dataType: string
+		lineageTag: a3515299-c136-4201-a2f4-6dd67e95b202
+		summarizeBy: none
+		sourceColumn: GRUPO_EDUCATIVO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDEN_GRUPO
+		dataType: int64
+		formatString: 0
+		lineageTag: e32d3c35-a9f7-4d83-b7af-9c45294f1df6
+		summarizeBy: none
+		sourceColumn: ORDEN_GRUPO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Educacion = m
+		mode: import
+		queryGroup: 03_Data_Mart
+		source =
+				let
+				    Source = #table(
+				        type table [
+				            ID_EDUCACION = Int64.Type,
+				            NIVEL_EDUCATIVO = text,
+				            GRUPO_EDUCATIVO = text,
+				            ORDEN_GRUPO = Int64.Type
+				        ],
+				        {
+				            {0, "Sin información", "Sin información", 7},
+				            {1, "Sin nivel", "Sin nivel", 1},
+				            {2, "Inicial", "Inicial", 2},
+				            {3, "Primaria incompleta", "Primaria", 3},
+				            {4, "Primaria completa", "Primaria", 3},
+				            {5, "Secundaria incompleta", "Secundaria", 4},
+				            {6, "Secundaria completa", "Secundaria", 4},
+				            {7, "Superior no universitaria incompleta", "Superior no universitaria", 5},
+				            {8, "Superior no universitaria completa", "Superior no universitaria", 5},
+				            {9, "Superior universitaria incompleta", "Superior universitaria y posgrado", 6},
+				            {10, "Superior universitaria completa", "Superior universitaria y posgrado", 6},
+				            {11, "Maestría / Doctorado", "Superior universitaria y posgrado", 6},
+				            {12, "Básica especial", "Básica especial", 8}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

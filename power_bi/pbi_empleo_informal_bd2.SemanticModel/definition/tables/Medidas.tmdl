@@ -1,0 +1,391 @@
+table Medidas
+	lineageTag: 85ec2f77-313a-492c-92ee-0a968670b8e0
+
+	measure 'Ocupados Muestrales' =
+			
+			CALCULATE(
+			    COUNTROWS(Fact_Empleo),
+			    Fact_Empleo[FLAG_RESIDENTE_HABITUAL] = 1
+			)
+		formatString: 0
+		lineageTag: d3d676a4-f975-4d11-86c9-2ee00b458d37
+
+	measure 'Poblacion Ocupada' =
+			
+			IF(
+			    HASONEVALUE(Dim_Tiempo[Año])
+			        && COUNTROWS(VALUES(Dim_Tiempo[ID_TIEMPO])) = 12,
+			    CALCULATE(
+			        SUM(Fact_Empleo[FAC500A]),
+			        Fact_Empleo[FLAG_RESIDENTE_HABITUAL] = 1
+			    ),
+			    BLANK()
+			)
+		lineageTag: cd28526b-b98c-4033-876b-fc1fb3fbd0f4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Poblacion ocupada con informalidad clasificada: OCUPINF oficial (2021-2023) o reconstruido por el equipo (2024-2025).
+	measure 'Poblacion Clasificada' =
+			CALCULATE(
+			    [Poblacion Ocupada],
+			    Fact_Empleo[OCUPINF_FINAL] IN {1, 2}
+			)
+		lineageTag: c0b2cd26-7a98-49ce-8ca6-d93d7e9c8e95
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Empleo Informal' =
+			
+			CALCULATE(
+			    [Poblacion Ocupada],
+			    Fact_Empleo[FLAG_INFORMAL] = 1
+			)
+		lineageTag: 604f1e9c-09ec-4f9d-b474-7335e5f948ad
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Empleo Formal' =
+			
+			CALCULATE(
+			    [Poblacion Ocupada],
+			    Fact_Empleo[FLAG_FORMAL] = 1
+			)
+		lineageTag: 2090c0a1-fc28-4eda-9fb5-954fd6671f49
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Tasa de Informalidad' =
+			
+			DIVIDE(
+			    [Empleo Informal],
+			    [Poblacion Clasificada]
+			)
+		lineageTag: d00d9f20-27a6-4ac1-9569-430d0a3a95a3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Tasa de Formalidad' =
+			
+			DIVIDE(
+			    [Empleo Formal],
+			    [Poblacion Clasificada]
+			)
+		lineageTag: 8bdf1cda-3bd9-49f5-91a9-d04b9b684243
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cobertura de Clasificacion' =
+			
+			DIVIDE(
+			    COALESCE([Poblacion Clasificada], 0),
+			    [Poblacion Ocupada]
+			)
+		lineageTag: 2535a698-fa75-4890-8624-bfa0552ca8aa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Poblacion total proyectada al 30 de junio del ano seleccionado (INEI, proyeccion 2018-2026, caracter referencial). Disponible por departamento, provincia y distrito. Requiere un solo ano en el contexto.
+	measure 'Poblacion Total Proyectada' =
+			VAR _anio = SELECTEDVALUE(Dim_Tiempo[Año])
+			RETURN
+			    IF(
+			        NOT ISBLANK(_anio),
+			        CALCULATE(
+			            SUM(Poblacion_Distrital[POBLACION_TOTAL]),
+			            Poblacion_Distrital[ANIO] = _anio
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Poblacion
+		lineageTag: f3cb892b-f9b9-49f5-9232-ba7198ed7227
+
+	/// Poblacion de 14 anos o mas estimada (15+ mas 1/5 del grupo 10-14; supuesto del equipo) al 30 de junio. Solo existe por departamento (INEI, Lib1722): queda en blanco al filtrar provincia o distrito. Requiere un solo ano en el contexto.
+	measure 'Poblacion 14 Mas Estimada' =
+			VAR _anio = SELECTEDVALUE(Dim_Tiempo[Año])
+			RETURN
+			    IF(
+			        NOT ISBLANK(_anio)
+			            && NOT ISFILTERED(Dim_Geografia[PROVINCIA])
+			            && NOT ISFILTERED(Dim_Geografia[DISTRITO]),
+			        CALCULATE(
+			            SUM(Poblacion_Departamento[POB_14_MAS_EST]),
+			            Poblacion_Departamento[ANIO] = _anio,
+			            TREATAS(
+			                VALUES(Dim_Geografia[COD_DEPARTAMENTO]),
+			                Poblacion_Departamento[COD_DEPARTAMENTO]
+			            )
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Poblacion
+		lineageTag: a8d2b5dc-16dc-4332-ae24-791dad9c2f51
+
+	/// Empleo informal por cada 1 000 habitantes (poblacion total proyectada). Disponible hasta distrito, donde la ENAHO no es representativa.
+	measure 'Informales por 1000 Hab' =
+			DIVIDE(
+			    [Empleo Informal],
+			    [Poblacion Total Proyectada]
+			) * 1000
+		formatString: #,0.0
+		displayFolder: Poblacion
+		lineageTag: 7c03f4d9-db80-4971-8031-54bde2a74e3c
+
+	/// Empleo informal por cada 1 000 habitantes de 14 anos o mas (estimada). Solo a nivel nacional y departamento.
+	measure 'Informales por 1000 Hab 14 Mas' =
+			DIVIDE(
+			    [Empleo Informal],
+			    [Poblacion 14 Mas Estimada]
+			) * 1000
+		formatString: #,0.0
+		displayFolder: Poblacion
+		lineageTag: c21bab8e-2d49-4b48-9e3d-71935bc0283c
+
+	/// Tasa de informalidad del ano anterior al seleccionado, con los mismos filtros de territorio, sexo, edad y educacion. Vacia en 2021, primer ano de la serie.
+	measure 'Tasa Informalidad Anio Anterior' =
+			VAR _anio = SELECTEDVALUE(Dim_Tiempo[Año])
+			RETURN
+			    IF(
+			        NOT ISBLANK(_anio),
+			        CALCULATE(
+			            [Tasa de Informalidad],
+			            REMOVEFILTERS(Dim_Tiempo),
+			            Dim_Tiempo[Año] = _anio - 1
+			        )
+			    )
+		formatString: 0.0%
+		displayFolder: Tiempo
+		lineageTag: 95da0317-8c56-40e9-91b4-32e1c822ec0f
+
+	/// Variacion anual de la tasa de informalidad en puntos porcentuales (ano seleccionado menos ano anterior). Vacia en 2021.
+	measure 'Variacion Tasa Informalidad pp' =
+			VAR _actual = [Tasa de Informalidad]
+			VAR _previa = [Tasa Informalidad Anio Anterior]
+			RETURN
+			    IF(
+			        NOT ISBLANK(_actual) && NOT ISBLANK(_previa),
+			        (_actual - _previa) * 100
+			    )
+		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		displayFolder: Tiempo
+		lineageTag: 78c359e4-ef01-4409-918d-97ef9a46bc5c
+
+	/// Ocupados de la muestra (residentes habituales) acumulados desde 2021 hasta el ano seleccionado.
+	measure 'Muestra Acumulada' =
+			VAR _anio = SELECTEDVALUE(Dim_Tiempo[Año])
+			RETURN
+			    IF(
+			        NOT ISBLANK(_anio),
+			        CALCULATE(
+			            [Ocupados Muestrales],
+			            REMOVEFILTERS(Dim_Tiempo),
+			            Dim_Tiempo[Año] <= _anio
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Tiempo
+		lineageTag: ead5e0d2-3787-4abc-b8ab-d9f41b84d7bf
+
+	/// Etiqueta de origen de la clasificacion de informalidad para usar en titulos y tooltips. 2024-2025 es una estimacion propia del equipo.
+	measure 'Fuente Informalidad' =
+			VAR _n = DISTINCTCOUNT(Fact_Empleo[FUENTE_INFORMALIDAD])
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        _n = 0, BLANK(),
+			        _n > 1, "Mixta: oficial INEI (2021-2023) y reconstruida (2024-2025)",
+			        SELECTEDVALUE(Fact_Empleo[FUENTE_INFORMALIDAD]) = "Reconstruido",
+			            "Reconstruido (estimación propia del equipo)",
+			        "Oficial (INEI)"
+			    )
+		displayFolder: Fuente
+		lineageTag: caa1a414-1421-4613-91b1-6e6212f751ba
+
+	/// Aviso cuando el ano seleccionado y el anterior usan distinta fuente de informalidad (2024 frente a 2023).
+	measure 'Aviso Comparabilidad' =
+			VAR _anio = SELECTEDVALUE(Dim_Tiempo[Año])
+			VAR _fuenteActual = SELECTEDVALUE(Fact_Empleo[FUENTE_INFORMALIDAD])
+			VAR _fuentePrevia =
+			    CALCULATE(
+			        SELECTEDVALUE(Fact_Empleo[FUENTE_INFORMALIDAD]),
+			        REMOVEFILTERS(Dim_Tiempo),
+			        Dim_Tiempo[Año] = _anio - 1
+			    )
+			RETURN
+			    IF(
+			        NOT ISBLANK(_fuenteActual)
+			            && NOT ISBLANK(_fuentePrevia)
+			            && _fuenteActual <> _fuentePrevia,
+			        "Cambio de fuente: " & (_anio - 1) & " es " & LOWER(_fuentePrevia) & " y " & _anio & " es " & LOWER(_fuenteActual) & ". La variacion no es estrictamente comparable."
+			    )
+		displayFolder: Fuente
+		lineageTag: c6b4508f-4904-4605-9ee2-f03eff6efa54
+
+	/// Supuesto del equipo: Verde si la tasa de informalidad baja respecto al ano anterior, Rojo si sube, Sin cambio si no varia. Vacio en 2021.
+	measure 'Semaforo Informalidad' =
+			VAR _v = [Variacion Tasa Informalidad pp]
+			RETURN
+			    IF(
+			        ISBLANK(_v),
+			        BLANK(),
+			        IF(_v < 0, "Verde", IF(_v > 0, "Rojo", "Sin cambio"))
+			    )
+		displayFolder: KPI
+		lineageTag: 0843218e-52b0-4921-9da3-5a3d172a81aa
+
+	/// Codigo de color del semaforo para formato condicional (verde, rojo, gris). Colores por defecto, ajustables al tema.
+	measure 'Color Semaforo' =
+			SWITCH(
+			    [Semaforo Informalidad],
+			    "Verde", "#2E7D32",
+			    "Rojo", "#C62828",
+			    "Sin cambio", "#757575",
+			    BLANK()
+			)
+		displayFolder: KPI
+		lineageTag: 7d8424ba-f6e4-4334-a35c-a4c5081ef880
+
+	/// Ingreso promedio ponderado de la ocupacion principal de residentes habituales con ingreso. Dependientes: I524A1 (ingreso total). Empleadores e independientes: I530A (ganancia neta del mes anterior). Ambos imputados, deflactados y anualizados por el INEI. Excluye a familiares no remunerados y otros, que no tienen ingreso.
+	measure 'Ingreso Promedio' =
+			VAR _num =
+			    SUMX(
+			        Fact_Empleo,
+			        IF(
+			            Fact_Empleo[FLAG_RESIDENTE_HABITUAL] = 1
+			                && (NOT ISBLANK(Fact_Empleo[I524A1]) || NOT ISBLANK(Fact_Empleo[I530A])),
+			            Fact_Empleo[FAC500A] * COALESCE(Fact_Empleo[I524A1], Fact_Empleo[I530A])
+			        )
+			    )
+			VAR _den =
+			    SUMX(
+			        Fact_Empleo,
+			        IF(
+			            Fact_Empleo[FLAG_RESIDENTE_HABITUAL] = 1
+			                && (NOT ISBLANK(Fact_Empleo[I524A1]) || NOT ISBLANK(Fact_Empleo[I530A])),
+			            Fact_Empleo[FAC500A]
+			        )
+			    )
+			RETURN
+			    DIVIDE(_num, _den)
+		formatString: #,0
+		displayFolder: Ingresos
+		lineageTag: 2e32efa4-3d2a-4c01-ba45-22fed140a9bb
+
+	/// Ingreso promedio ponderado de los ocupados con empleo informal que declaran ingreso.
+	measure 'Ingreso Promedio Informal' =
+			CALCULATE(
+			    [Ingreso Promedio],
+			    Fact_Empleo[FLAG_INFORMAL] = 1
+			)
+		formatString: #,0
+		displayFolder: Ingresos
+		lineageTag: e2d03cba-90a9-4395-a5ec-f3b956a3cd3f
+
+	/// Ingreso promedio ponderado de los ocupados con empleo formal que declaran ingreso.
+	measure 'Ingreso Promedio Formal' =
+			CALCULATE(
+			    [Ingreso Promedio],
+			    Fact_Empleo[FLAG_FORMAL] = 1
+			)
+		formatString: #,0
+		displayFolder: Ingresos
+		lineageTag: ab4082dd-118d-4759-9f81-2431fba3fded
+
+	/// Diferencia entre el ingreso promedio formal y el informal.
+	measure 'Brecha Ingreso Formal Menos Informal' =
+			VAR _f = [Ingreso Promedio Formal]
+			VAR _i = [Ingreso Promedio Informal]
+			RETURN
+			    IF(NOT ISBLANK(_f) && NOT ISBLANK(_i), _f - _i)
+		formatString: #,0
+		displayFolder: Ingresos
+		lineageTag: 94116acf-7308-416e-9c00-5b8a38854942
+
+	/// Ingreso promedio informal expresado como porcentaje del ingreso promedio formal. No depende de la unidad monetaria.
+	measure 'Ingreso Informal como Porcentaje del Formal' = DIVIDE([Ingreso Promedio Informal], [Ingreso Promedio Formal])
+		formatString: 0.0%
+		displayFolder: Ingresos
+		lineageTag: e72892c8-7457-4d13-bcb5-1f4bd8549c89
+
+	/// Empleo informal de personas que no estan afiliadas a ningun sistema de pensiones (P558A5 = 5). Poblacion ponderada de residentes habituales.
+	measure 'Informales sin Pension' =
+			CALCULATE(
+			    [Empleo Informal],
+			    Fact_Empleo[P558A5] = "5"
+			)
+		formatString: #,0
+		displayFolder: Pensiones
+		lineageTag: 4ca50421-3757-4fe5-8d3e-7f9ae6f605d8
+
+	/// Porcentaje de los ocupados con empleo informal que no estan afiliados a ningun sistema de pensiones. KPI 5 del tablero.
+	measure 'Porcentaje Informales sin Pension' =
+			DIVIDE(
+			    [Informales sin Pension],
+			    [Empleo Informal]
+			)
+		formatString: 0.0%
+		displayFolder: Pensiones
+		lineageTag: 74efd1fd-fef1-48fd-96fd-dd198af60c49
+
+	/// KPI 3. Compara los informales por 1 000 habitantes de 14 años o más del territorio con el valor nacional del mismo año. Devuelve «Alerta» si lo supera y «Normal» si no. Umbral definido por el equipo (supuesto). Con un rol regional, el valor nacional queda limitado al departamento del rol.
+	measure 'Alerta Informales por 1000' =
+			VAR _t = [Informales por 1000 Hab 14 Mas]
+			VAR _nac = CALCULATE([Informales por 1000 Hab 14 Mas], REMOVEFILTERS(Dim_Geografia))
+			RETURN
+			    IF(ISBLANK(_t) || ISBLANK(_nac), BLANK(), IF(_t > _nac, "Alerta", "Normal"))
+		displayFolder: KPI
+		lineageTag: 4d053094-25b0-42e6-8b8b-cc9dcbc38307
+
+	/// Color de la alerta del KPI 3: rojo si hay alerta, verde si no.
+	measure 'Color Alerta Informales por 1000' =
+			SWITCH([Alerta Informales por 1000], "Alerta", "#C62828", "Normal", "#2E7D32", BLANK())
+		displayFolder: KPI
+		lineageTag: fd9a515e-a3fa-40af-a5f2-18edc62babf3
+
+	/// KPI 4. Devuelve «Alerta» si el ingreso informal como porcentaje del formal baja respecto al año anterior. Umbral definido por el equipo (supuesto).
+	measure 'Alerta Ingreso Relativo' =
+			VAR _anio = SELECTEDVALUE(Dim_Tiempo[Año])
+			VAR _act = [Ingreso Informal como Porcentaje del Formal]
+			VAR _prev = CALCULATE([Ingreso Informal como Porcentaje del Formal], REMOVEFILTERS(Dim_Tiempo), Dim_Tiempo[Año] = _anio - 1)
+			RETURN
+			    IF(ISBLANK(_anio) || ISBLANK(_act) || ISBLANK(_prev), BLANK(), IF(_act < _prev, "Alerta", "Normal"))
+		displayFolder: KPI
+		lineageTag: 8135eb7b-5702-4f44-914b-54362d5934d1
+
+	/// Color de la alerta del KPI 4: rojo si hay alerta, verde si no.
+	measure 'Color Alerta Ingreso Relativo' =
+			SWITCH([Alerta Ingreso Relativo], "Alerta", "#C62828", "Normal", "#2E7D32", BLANK())
+		displayFolder: KPI
+		lineageTag: a1d3552e-8e05-44f8-94dc-526d3e213c6f
+
+	/// KPI 5. Devuelve «Alerta» si el porcentaje de informales sin afiliación a pensiones sube respecto al año anterior. Umbral definido por el equipo (supuesto).
+	measure 'Alerta Sin Pension' =
+			VAR _anio = SELECTEDVALUE(Dim_Tiempo[Año])
+			VAR _act = [Porcentaje Informales sin Pension]
+			VAR _prev = CALCULATE([Porcentaje Informales sin Pension], REMOVEFILTERS(Dim_Tiempo), Dim_Tiempo[Año] = _anio - 1)
+			RETURN
+			    IF(ISBLANK(_anio) || ISBLANK(_act) || ISBLANK(_prev), BLANK(), IF(_act > _prev, "Alerta", "Normal"))
+		displayFolder: KPI
+		lineageTag: b553bcc6-d2eb-4c91-8fde-136e1e5b1be6
+
+	/// Color de la alerta del KPI 5: rojo si hay alerta, verde si no.
+	measure 'Color Alerta Sin Pension' =
+			SWITCH([Alerta Sin Pension], "Alerta", "#C62828", "Normal", "#2E7D32", BLANK())
+		displayFolder: KPI
+		lineageTag: b595b9f9-6360-4f2e-ae83-bee482cc1b33
+
+	column Auxiliar
+		formatString: 0
+		lineageTag: dd89ae1e-f092-4a50-b6b0-7b1b2ee0054c
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Auxiliar]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Medidas = calculated
+		mode: import
+		source = ROW("Auxiliar", 0)
+
+	annotation PBI_Id = 7e2603673a66447db7eec030b1b863ae
+

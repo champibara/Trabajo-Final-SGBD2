@@ -1,0 +1,14 @@
+# Microdatos y datos con claves de persona (confidenciales, no se suben)
+*.csv
+!codigo/ocupinf_validacion.csv
+Datos_INEI/
+**/csv/
+**/zips/
+*.zip
+
+# Caché y ajustes locales de Power BI (contienen datos y firmas locales)
+.pbi/
+*.abf
+*.pbix
+DAXQueries/
+TMDLScripts/

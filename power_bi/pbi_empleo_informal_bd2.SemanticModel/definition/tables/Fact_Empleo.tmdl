@@ -1,0 +1,677 @@
+table Fact_Empleo
+	lineageTag: 2d78e0fe-c049-4c4e-84be-a4ca1c0fd619
+
+	/// Clave de persona (ANIO+CONGLOME+VIVIENDA+HOGAR+CODPERSO). Dato confidencial: no usar en reportes.
+	column ID_REGISTRO
+		dataType: string
+		isHidden
+		lineageTag: 21b439a5-285e-4b6a-a91f-810a66cb976a
+		summarizeBy: none
+		sourceColumn: ID_REGISTRO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_TIEMPO
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 07dabf41-4a54-4b00-b9d9-4bed51874612
+		summarizeBy: none
+		sourceColumn: ID_TIEMPO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column UBIGEO
+		dataType: string
+		isHidden
+		lineageTag: cbf97b1f-db0e-45eb-a7eb-b34f8d636009
+		summarizeBy: none
+		sourceColumn: UBIGEO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column COD_CIIU
+		dataType: string
+		isHidden
+		lineageTag: 5c9fe528-b0d8-4740-a2c3-f88b269f531b
+		summarizeBy: none
+		sourceColumn: COD_CIIU
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column COD_CNO
+		dataType: string
+		isHidden
+		lineageTag: 57155e47-52f7-4dc6-af69-933e32b9e601
+		summarizeBy: none
+		sourceColumn: COD_CNO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_SEXO
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: da093161-2cf8-4494-b421-16992d651d16
+		summarizeBy: none
+		sourceColumn: ID_SEXO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_EDUCACION
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 93190ace-20bb-48bf-965a-6c6eca955327
+		summarizeBy: none
+		sourceColumn: ID_EDUCACION
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_GRUPO_ETARIO
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c1a6c3a3-f905-4db7-b034-feb77a0bf138
+		summarizeBy: none
+		sourceColumn: ID_GRUPO_ETARIO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ANIO
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a72b8c0a-a766-45e7-b880-0435f829dc8e
+		summarizeBy: sum
+		sourceColumn: ANIO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MES
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d554df22-c436-4409-887f-d90d15ee1d19
+		summarizeBy: sum
+		sourceColumn: MES
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Edad individual. Dato confidencial: en reportes usar Dim_Grupo_Etario.
+	column EDAD
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4655b69e-51a3-48ff-aad9-e2a1e95e98dc
+		summarizeBy: sum
+		sourceColumn: EDAD
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DOMINIO
+		dataType: string
+		isHidden
+		lineageTag: 16276bf6-5414-4396-8376-8b5e99edead0
+		summarizeBy: none
+		sourceColumn: DOMINIO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ESTRATO
+		dataType: string
+		isHidden
+		lineageTag: 0a491e5a-d227-49d9-8e85-7829b1e773e8
+		summarizeBy: none
+		sourceColumn: ESTRATO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column OCU500
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 257d8a43-5239-43b1-a95e-273a538b09bc
+		summarizeBy: sum
+		sourceColumn: OCU500
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column OCUPINF
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 922f08b2-9182-4a9b-a307-5f60f6d0fa08
+		summarizeBy: sum
+		sourceColumn: OCUPINF
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column EMPLPSEC
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8271283c-719a-4327-99f0-baeb23c267f1
+		summarizeBy: sum
+		sourceColumn: EMPLPSEC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column FLAG_RESIDENTE_HABITUAL
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e07434ab-fea6-49d4-ad31-05dd00e46de7
+		summarizeBy: sum
+		sourceColumn: FLAG_RESIDENTE_HABITUAL
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DISPONIBILIDAD_INFORMALIDAD
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 775786d6-11af-4f64-a9dd-7cc5e5cb5fc5
+		summarizeBy: sum
+		sourceColumn: DISPONIBILIDAD_INFORMALIDAD
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column FLAG_INFORMAL
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d01cbc8c-eab7-4165-9ad1-a2c6a4823446
+		summarizeBy: sum
+		sourceColumn: FLAG_INFORMAL
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column FLAG_FORMAL
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 76956652-47b2-42ad-9b70-5dba047f6d74
+		summarizeBy: sum
+		sourceColumn: FLAG_FORMAL
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P507
+		dataType: string
+		isHidden
+		lineageTag: 0a2da3ec-cc37-418c-a409-863321f6f1cb
+		summarizeBy: none
+		sourceColumn: P507
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P510
+		dataType: string
+		isHidden
+		lineageTag: c5b1bf91-4bab-44e2-b686-f3a8c9883541
+		summarizeBy: none
+		sourceColumn: P510
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P510A1
+		dataType: string
+		isHidden
+		lineageTag: 7b1228a5-dc9c-4343-96dd-6d748de37fd1
+		summarizeBy: none
+		sourceColumn: P510A1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P510B
+		dataType: string
+		isHidden
+		lineageTag: fdc428c6-00e6-41a4-a8c8-27fd094f7fe1
+		summarizeBy: none
+		sourceColumn: P510B
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P511A
+		dataType: string
+		isHidden
+		lineageTag: 6dca0e35-5045-4e44-b623-ec53108e7c00
+		summarizeBy: none
+		sourceColumn: P511A
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P512A
+		dataType: string
+		isHidden
+		lineageTag: 02d7b2f4-aad5-40e8-8cea-e0c2151f1550
+		summarizeBy: none
+		sourceColumn: P512A
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P512B
+		dataType: string
+		isHidden
+		lineageTag: b9c5651f-d0ff-484d-857c-3886af5f4b68
+		summarizeBy: none
+		sourceColumn: P512B
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P558A1
+		dataType: string
+		isHidden
+		lineageTag: a713fb20-20a0-4dfa-8abd-3a3298d3f7f0
+		summarizeBy: none
+		sourceColumn: P558A1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P558A2
+		dataType: string
+		isHidden
+		lineageTag: e3c63f3c-6718-427b-98f3-688db2bb066e
+		summarizeBy: none
+		sourceColumn: P558A2
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P558A3
+		dataType: string
+		isHidden
+		lineageTag: a6b88b22-46db-421e-b453-7de86dbde6b5
+		summarizeBy: none
+		sourceColumn: P558A3
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P558A4
+		dataType: string
+		isHidden
+		lineageTag: 79800568-5981-4dc4-8229-2a5a40909770
+		summarizeBy: none
+		sourceColumn: P558A4
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P558A5
+		dataType: string
+		isHidden
+		lineageTag: 0cc9fbff-df2b-47a3-8520-c29e963cd925
+		summarizeBy: none
+		sourceColumn: P558A5
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P558B1
+		dataType: string
+		isHidden
+		lineageTag: e809e9ab-6cae-4494-b1b6-0d5a97447540
+		summarizeBy: none
+		sourceColumn: P558B1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P558B2
+		dataType: string
+		isHidden
+		lineageTag: c2bdeed4-8212-4698-9a81-4a351e1924c5
+		summarizeBy: none
+		sourceColumn: P558B2
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column P558D2_2
+		dataType: string
+		isHidden
+		lineageTag: ac18ab7e-508c-4ced-8aef-56c1b7b253e7
+		summarizeBy: none
+		sourceColumn: P558D2_2
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Ingreso individual. Dato confidencial: usar solo mediante medidas agregadas.
+	column I524A1
+		dataType: double
+		isHidden
+		lineageTag: c52636e6-8a21-48a4-996b-94b107805ae5
+		summarizeBy: sum
+		sourceColumn: I524A1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Ingreso individual. Dato confidencial: usar solo mediante medidas agregadas.
+	column I530A
+		dataType: double
+		isHidden
+		lineageTag: 2ae77b5d-2fbd-4704-8b5d-8403278baee0
+		summarizeBy: sum
+		sourceColumn: I530A
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column I513T
+		dataType: double
+		isHidden
+		lineageTag: 63f2f6ac-9f8c-4acd-953e-75e3ec980bd2
+		summarizeBy: sum
+		sourceColumn: I513T
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FAC500A
+		dataType: double
+		isHidden
+		lineageTag: 6f382ec5-4a4d-4c0c-8109-2dffe9cc17a3
+		summarizeBy: sum
+		sourceColumn: FAC500A
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Clasificacion de informalidad reconstruida por el equipo (1 = informal, 2 = formal) para 2021-2025. Estimacion propia.
+	column OCUPINF_RECONSTRUIDO
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9c34024e-07dc-4e3b-9171-f49ec6cc4a53
+		summarizeBy: none
+		sourceColumn: OCUPINF_RECONSTRUIDO
+
+	/// Clasificacion usada en el modelo: OCUPINF oficial del INEI en 2021-2023 y reconstruida en 2024-2025 (1 = informal, 2 = formal).
+	column OCUPINF_FINAL
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 836d0b61-347a-4b0c-aa66-56be0ca707ba
+		summarizeBy: none
+		sourceColumn: OCUPINF_FINAL
+
+	/// Origen de la clasificacion de informalidad: Oficial (INEI, 2021-2023) o Reconstruido (estimacion propia del equipo, 2024-2025).
+	column FUENTE_INFORMALIDAD
+		dataType: string
+		lineageTag: 0444b4cd-3ed6-49e9-8f05-0467d3ae4309
+		summarizeBy: none
+		sourceColumn: FUENTE_INFORMALIDAD
+
+	partition Fact_Empleo = m
+		mode: import
+		queryGroup: 03_Data_Mart
+		source =
+				let
+				    Source = Stg_ENAHO_Clean,
+				
+				    // 1. Seleccionar poblacion ocupada
+				    FilteredOccupied = Table.SelectRows(
+				        Source,
+				        each [OCU500] = 1
+				    ),
+				
+				    // 2. Construir clave temporal
+				    AddedTimeKey = Table.AddColumn(
+				        FilteredOccupied,
+				        "ID_TIEMPO",
+				        each [ANIO] * 100 + [MES],
+				        Int64.Type
+				    ),
+				
+				    // 3. Renombrar claves foraneas
+				    RenamedKeys = Table.RenameColumns(
+				        AddedTimeKey,
+				        {
+				            {"P505R4", "COD_CNO"},
+				            {"P506R4", "COD_CIIU"},
+				            {"P207", "ID_SEXO"},
+				            {"P301A", "ID_EDUCACION"},
+				            {"P208A", "EDAD"}
+				        }
+				    ),
+				
+				    // 4. Educacion sin informacion
+				    EducationKey = Table.TransformColumns(
+				        RenamedKeys,
+				        {
+				            {
+				                "ID_EDUCACION",
+				                each if List.Contains({1..12}, _)
+				                     then _
+				                     else 0,
+				                Int64.Type
+				            }
+				        }
+				    ),
+				
+				    // 5. Clasificacion etaria
+				    AddedAgeGroup = Table.AddColumn(
+				        EducationKey,
+				        "ID_GRUPO_ETARIO",
+				        each
+				            if [EDAD] = null then 0
+				            else if [EDAD] < 14 or [EDAD] > 98 then 0
+				            else if [EDAD] <= 17 then 1
+				            else if [EDAD] <= 29 then 2
+				            else if [EDAD] <= 44 then 3
+				            else if [EDAD] <= 59 then 4
+				            else 5,
+				        Int64.Type
+				    ),
+				
+				    // 6. Criterio operativo de residencia habitual
+				    AddedResidence = Table.AddColumn(
+				        AddedAgeGroup,
+				        "FLAG_RESIDENTE_HABITUAL",
+				        each
+				            if (
+				                [P204] = 1 and [P205] = 2
+				            ) or (
+				                [P204] = 2 and [P206] = 1
+				            )
+				            then 1
+				            else 0,
+				        Int64.Type
+				    ),
+				
+				    // 7. Unir la informalidad reconstruida por ID_REGISTRO (ANIO+CONGLOME+VIVIENDA+HOGAR+CODPERSO)
+				    MergedReconstructed = Table.NestedJoin(
+				        AddedResidence,
+				        {"ID_REGISTRO"},
+				        Raw_OCUPINF_Reconstruido,
+				        {"ID_REGISTRO"},
+				        "RECONSTRUIDO",
+				        JoinKind.LeftOuter
+				    ),
+				
+				    // 8. Expandir la clasificacion reconstruida
+				    ExpandedReconstructed = Table.ExpandTableColumn(
+				        MergedReconstructed,
+				        "RECONSTRUIDO",
+				        {"OCUPINF_RECONSTRUIDO"},
+				        {"OCUPINF_RECONSTRUIDO"}
+				    ),
+				
+				    // 9. Clasificacion final: oficial 2021-2023, reconstruida 2024-2025
+				    AddedFinalClass = Table.AddColumn(
+				        ExpandedReconstructed,
+				        "OCUPINF_FINAL",
+				        each if [ANIO] <= 2023 then [OCUPINF] else [OCUPINF_RECONSTRUIDO],
+				        Int64.Type
+				    ),
+				
+				    // 10. Fuente de la clasificacion
+				    AddedSource = Table.AddColumn(
+				        AddedFinalClass,
+				        "FUENTE_INFORMALIDAD",
+				        each if [ANIO] <= 2023 then "Oficial" else "Reconstruido",
+				        type text
+				    ),
+				
+				    // 11. Clasificacion del empleo informal
+				    AddedInformality = Table.AddColumn(
+				        AddedSource,
+				        "FLAG_INFORMAL",
+				        each
+				            if [OCUPINF_FINAL] = 1 then 1
+				            else if [OCUPINF_FINAL] = 2 then 0
+				            else null,
+				        Int64.Type
+				    ),
+				
+				    // 12. Clasificacion del empleo formal
+				    AddedFormality = Table.AddColumn(
+				        AddedInformality,
+				        "FLAG_FORMAL",
+				        each
+				            if [OCUPINF_FINAL] = 2 then 1
+				            else if [OCUPINF_FINAL] = 1 then 0
+				            else null,
+				        Int64.Type
+				    ),
+				
+				    // 13. Seleccionar columnas de la tabla de hechos
+				    SelectedColumns = Table.SelectColumns(
+				        AddedFormality,
+				        {
+				            "ID_REGISTRO",
+				
+				            "ID_TIEMPO",
+				            "UBIGEO",
+				            "COD_CIIU",
+				            "COD_CNO",
+				            "ID_SEXO",
+				            "ID_EDUCACION",
+				            "ID_GRUPO_ETARIO",
+				
+				            "ANIO",
+				            "MES",
+				            "EDAD",
+				            "DOMINIO",
+				            "ESTRATO",
+				
+				            "OCU500",
+				            "OCUPINF",
+				            "EMPLPSEC",
+				            "OCUPINF_RECONSTRUIDO",
+				            "OCUPINF_FINAL",
+				            "FUENTE_INFORMALIDAD",
+				
+				            "FLAG_RESIDENTE_HABITUAL",
+				            "DISPONIBILIDAD_INFORMALIDAD",
+				            "FLAG_INFORMAL",
+				            "FLAG_FORMAL",
+				
+				            "P507",
+				            "P510",
+				            "P510A1",
+				            "P510B",
+				            "P511A",
+				            "P512A",
+				            "P512B",
+				
+				            "P558A1",
+				            "P558A2",
+				            "P558A3",
+				            "P558A4",
+				            "P558A5",
+				            "P558B1",
+				            "P558B2",
+				            "P558D2_2",
+				
+				            "I524A1",
+				            "I530A",
+				            "I513T",
+				            "FAC500A"
+				        }
+				    )
+				
+				in
+				    SelectedColumns
+
+	annotation PBI_ResultType = Table
+

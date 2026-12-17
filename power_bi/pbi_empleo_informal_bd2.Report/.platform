@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "pbi_empleo_informal_bd2"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "bc7d8b86-cd38-455b-9b61-481f783ee00d"
+  }
+}

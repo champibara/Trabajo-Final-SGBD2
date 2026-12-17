@@ -1,0 +1,189 @@
+table Dim_Tiempo
+	lineageTag: 3a467172-466e-4ace-8537-fa1950cd9907
+
+	column FECHA
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 897b5383-a3f0-4407-bf5b-b5dccb42a764
+		summarizeBy: none
+		sourceColumn: FECHA
+
+		variation Variation
+			isDefault
+			relationship: 918f0540-bf0e-4e27-bc82-a6361d6e9b07
+			defaultHierarchy: LocalDateTable_a5c4e5bc-cdca-4ed7-9cac-72ddf798e0b8.'Jerarquía de fechas'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Año
+		dataType: int64
+		formatString: 0
+		lineageTag: f08cd3c6-44ed-4f6c-a88b-ff263cb4abfa
+		summarizeBy: sum
+		sourceColumn: Año
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MES
+		dataType: int64
+		formatString: 0
+		lineageTag: d54fa0b7-b8d9-462a-9fb2-38fc674db6fd
+		summarizeBy: sum
+		sourceColumn: MES
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column NOMBRE_MES
+		dataType: string
+		lineageTag: 88c0be77-018e-47eb-8696-7511082b487f
+		summarizeBy: none
+		sourceColumn: NOMBRE_MES
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column TRIMESTRE
+		dataType: int64
+		formatString: 0
+		lineageTag: 4fd237a8-accd-4a49-9691-03d46bdcb227
+		summarizeBy: sum
+		sourceColumn: TRIMESTRE
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column SEMESTRE
+		dataType: int64
+		formatString: 0
+		lineageTag: b2876cff-ee75-45db-b020-f1d45b51d0ce
+		summarizeBy: sum
+		sourceColumn: SEMESTRE
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_TIEMPO
+		dataType: int64
+		formatString: 0
+		lineageTag: 1178adc0-ab2f-4a0f-88a4-b52e0b0a0d22
+		summarizeBy: none
+		sourceColumn: ID_TIEMPO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ANIO_MES
+		dataType: string
+		lineageTag: e115332c-e159-404c-a823-d3d73f370e36
+		summarizeBy: none
+		sourceColumn: ANIO_MES
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Tiempo = m
+		mode: import
+		queryGroup: 03_Data_Mart
+		source =
+				let
+				    // 1. Definir periodo de análisis
+				    StartDate = #date(2021, 1, 1),
+				    EndDate = #date(2025, 12, 1),
+				
+				    // 2. Generar lista de meses
+				    Dates = List.Generate(
+				        () => StartDate,
+				        each _ <= EndDate,
+				        each Date.AddMonths(_, 1)
+				    ),
+				
+				    // 3. Convertir lista en tabla
+				    Source = Table.FromList(
+				        Dates,
+				        Splitter.SplitByNothing(),
+				        {"FECHA"}
+				    ),
+				
+				    ChangedType = Table.TransformColumnTypes(
+				        Source,
+				        {{"FECHA", type date}}
+				    ),
+				
+				    // 4. Extraer año
+				    AddedYear = Table.AddColumn(
+				        ChangedType,
+				        "ANIO",
+				        each Date.Year([FECHA]),
+				        Int64.Type
+				    ),
+				
+				    // 5. Extraer mes
+				    AddedMonth = Table.AddColumn(
+				        AddedYear,
+				        "MES",
+				        each Date.Month([FECHA]),
+				        Int64.Type
+				    ),
+				
+				    // 6. Nombre del mes
+				    AddedMonthName = Table.AddColumn(
+				        AddedMonth,
+				        "NOMBRE_MES",
+				        each Date.MonthName([FECHA], "es-PE"),
+				        type text
+				    ),
+				
+				    // 7. Trimestre
+				    AddedQuarter = Table.AddColumn(
+				        AddedMonthName,
+				        "TRIMESTRE",
+				        each Date.QuarterOfYear([FECHA]),
+				        Int64.Type
+				    ),
+				
+				    // 8. Semestre
+				    AddedSemester = Table.AddColumn(
+				        AddedQuarter,
+				        "SEMESTRE",
+				        each if [MES] <= 6 then 1 else 2,
+				        Int64.Type
+				    ),
+				
+				    // 9. Clave primaria temporal
+				    AddedTimeKey = Table.AddColumn(
+				        AddedSemester,
+				        "ID_TIEMPO",
+				        each [ANIO] * 100 + [MES],
+				        Int64.Type
+				    ),
+				
+				    // 10. Etiqueta año-mes
+				    AddedYearMonth = Table.AddColumn(
+				        AddedTimeKey,
+				        "ANIO_MES",
+				        each Date.ToText(
+				            [FECHA],
+				            "yyyy-MM"
+				        ),
+				        type text
+				    ),
+				    #"Columnas con nombre cambiado" = Table.RenameColumns(AddedYearMonth,{{"ANIO", "Año"}})
+				
+				in
+				    #"Columnas con nombre cambiado"
+
+	annotation PBI_ResultType = Table
+

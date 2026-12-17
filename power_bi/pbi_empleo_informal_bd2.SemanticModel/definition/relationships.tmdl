@@ -1,0 +1,37 @@
+relationship 918f0540-bf0e-4e27-bc82-a6361d6e9b07
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Tiempo.FECHA
+	toColumn: LocalDateTable_a5c4e5bc-cdca-4ed7-9cac-72ddf798e0b8.Date
+
+relationship AutoDetected_8303b83c-d4cc-4042-8ba4-2c5794efab24
+	fromColumn: Fact_Empleo.COD_CIIU
+	toColumn: Dim_Sector_CIIU.COD_CIIU
+
+relationship AutoDetected_eb8ccae7-91ec-4609-8bf4-6229aa1d3bb9
+	fromColumn: Fact_Empleo.COD_CNO
+	toColumn: Dim_Ocupacion_CNO.COD_CNO
+
+relationship AutoDetected_152f852f-bfda-418f-8782-915637d6eb6f
+	fromColumn: Fact_Empleo.UBIGEO
+	toColumn: Dim_Geografia.UBIGEO
+
+relationship AutoDetected_3d65759f-4cf9-42b8-bc83-5c52560f3eeb
+	fromColumn: Fact_Empleo.ID_TIEMPO
+	toColumn: Dim_Tiempo.ID_TIEMPO
+
+relationship AutoDetected_2b71d6db-f547-4ee3-892d-85ecc05e098f
+	fromColumn: Fact_Empleo.ID_SEXO
+	toColumn: Dim_Sexo.ID_SEXO
+
+relationship AutoDetected_69ad3b83-7383-4927-8c42-5ca7af256b87
+	fromColumn: Fact_Empleo.ID_EDUCACION
+	toColumn: Dim_Educacion.ID_EDUCACION
+
+relationship AutoDetected_23c13bca-586b-4588-a735-e4d0ce57f4c9
+	fromColumn: Fact_Empleo.ID_GRUPO_ETARIO
+	toColumn: Dim_Grupo_Etario.ID_GRUPO_ETARIO
+
+relationship Poblacion_Distrital_UBIGEO_Dim_Geografia_UBIGEO
+	fromColumn: Poblacion_Distrital.UBIGEO
+	toColumn: Dim_Geografia.UBIGEO
+

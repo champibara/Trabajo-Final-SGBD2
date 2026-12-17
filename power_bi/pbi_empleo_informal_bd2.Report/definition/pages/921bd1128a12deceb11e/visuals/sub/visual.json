@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "sub",
+  "position": {
+    "x": 236,
+    "y": 76,
+    "z": 15,
+    "height": 24,
+    "width": 880,
+    "tabOrder": 15
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Cómo evoluciona el empleo informal y dónde se concentra",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#5F6B6D"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

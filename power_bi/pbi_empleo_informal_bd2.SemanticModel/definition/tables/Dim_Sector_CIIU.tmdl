@@ -1,0 +1,84 @@
+table Dim_Sector_CIIU
+	lineageTag: 32058a54-3c2d-4d97-8cce-2a778fc19d41
+
+	column COD_CIIU
+		dataType: string
+		lineageTag: a69ff5c3-d731-4256-835e-a0acdda3e171
+		summarizeBy: none
+		sourceColumn: COD_CIIU
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ACTIVIDAD_ECONOMICA
+		dataType: string
+		lineageTag: 597cad26-493d-4140-8861-e836024c3df6
+		summarizeBy: none
+		sourceColumn: ACTIVIDAD_ECONOMICA
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Sector_CIIU = m
+		mode: import
+		queryGroup: 03_Data_Mart
+		source =
+				let
+				    Source = Raw_CIIU,
+				
+				    // 1. Seleccionar variables
+				    SelectedColumns = Table.SelectColumns(
+				        Source,
+				        {"CODREV4", "rnombre"}
+				    ),
+				
+				    // 2. Limpiar textos
+				    CleanText = Table.TransformColumns(
+				        SelectedColumns,
+				        {
+				            {"CODREV4", each Text.Trim(_),
+				                type nullable text},
+				
+				            {"rnombre", each Text.Trim(_),
+				                type nullable text}
+				        }
+				    ),
+				
+				    // 3. Eliminar registros sin clave primaria
+				    FilteredRows = Table.SelectRows(
+				        CleanText,
+				        each [CODREV4] <> null
+				            and [CODREV4] <> ""
+				    ),
+				
+				    // 4. Normalizar código CIIU
+				    NormalizedCode = Table.TransformColumns(
+				        FilteredRows,
+				        {
+				            {"CODREV4",
+				                each Text.PadStart(_, 4, "0"),
+				                type text}
+				        }
+				    ),
+				
+				    // 5. Renombrar columnas
+				    RenamedColumns = Table.RenameColumns(
+				        NormalizedCode,
+				        {
+				            {"CODREV4", "COD_CIIU"},
+				            {"rnombre", "ACTIVIDAD_ECONOMICA"}
+				        }
+				    ),
+				
+				    SortedRows = Table.Sort(
+				        RenamedColumns,
+				        {{"COD_CIIU", Order.Ascending}}
+				    )
+				
+				in
+				    SortedRows
+
+	annotation PBI_ResultType = Table
+

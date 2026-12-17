@@ -1,0 +1,59 @@
+model Model
+	culture: es-PE
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-PE
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+/// pRoothPath
+queryGroup 00_Parameters
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 01_Raw
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup 02_Staging
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 03_Data_Mart
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup 00_Functions
+
+	annotation PBI_QueryGroupOrder = 4
+
+queryGroup 04_Validation
+
+	annotation PBI_QueryGroupOrder = 5
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["pRootPath","Raw_ENAHO_2021","fn_Read_ENAHO","Raw_ENAHO_2022","Raw_ENAHO_2023","Raw_ENAHO_2024","Raw_ENAHO_2025","Raw_CIIU","Raw_CNO","Raw_Geografia","Stg_ENAHO","Val_ENAHO_RowCount","Val_Fact_Empleo","Val_Referential_Integrity","Stg_ENAHO_Clean","Dim_Sector_CIIU","Dim_Ocupacion_CNO","Dim_Geografia","Dim_Tiempo","Dim_Sexo","Dim_Educacion","Dim_Grupo_Etario","Fact_Empleo"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","MCP-PBIModeling","DevMode"]
+
+ref table Dim_Sector_CIIU
+ref table Dim_Ocupacion_CNO
+ref table Dim_Geografia
+ref table Dim_Tiempo
+ref table DateTableTemplate_9194c0ea-b05c-4417-9680-2e211cadeedd
+ref table LocalDateTable_a5c4e5bc-cdca-4ed7-9cac-72ddf798e0b8
+ref table Dim_Sexo
+ref table Dim_Educacion
+ref table Dim_Grupo_Etario
+ref table Fact_Empleo
+ref table Medidas
+ref table Poblacion_Distrital
+ref table Poblacion_Departamento
+
+ref role Directivo_Nacional
+ref role Analista_Regional
+
+ref cultureInfo es-PE
+

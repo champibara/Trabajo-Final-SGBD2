@@ -1,0 +1,576 @@
+/// Ruta principal del proyecto (carpeta del repositorio ETL_bd2 en este equipo)
+expression pRootPath = "C:\Séptimo Ciclo\SGBD2\Trabajo Final\ETL_bd2" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
+	lineageTag: 74abc204-2918-4d72-8bbd-69b64d33d263
+	queryGroup: 00_Parameters
+
+	annotation PBI_ResultType = Text
+
+expression Raw_ENAHO_2021 =
+		let
+		    Source = fn_Read_ENAHO(2021)
+		in
+		    Source
+	lineageTag: 58a3feba-85a1-4b90-854d-9c1cdc21d862
+	queryGroup: 01_Raw
+
+	annotation PBI_ResultType = Table
+
+expression fn_Read_ENAHO =
+		let
+		    Origen = (year as number) as table =>
+		
+		let
+		    FilePath = pRootPath &
+		        "\Data\raw\inei_enaho\Enaho01a-" &
+		        Text.From(year) &
+		        "-500.csv",
+		
+		    Separator = if year = 2025
+		        then ";"
+		        else ",",
+		
+		    Source = Csv.Document(
+		        File.Contents(FilePath),
+		        [
+		            Delimiter = Separator,
+		            Encoding = 28591,
+		            QuoteStyle = QuoteStyle.Csv
+		        ]
+		    ),
+		
+		    PromotedHeaders = Table.PromoteHeaders(
+		        Source,
+		        [PromoteAllScalars = true]
+		    ),
+		
+		    SelectedColumns = {
+		        "AÑO", "MES", "CONGLOME",
+		        "VIVIENDA", "HOGAR", "CODPERSO",
+		
+		        "UBIGEO", "DOMINIO", "ESTRATO",
+		
+		        "P204", "P205", "P206",
+		
+		        "P207", "P208A", "P301A",
+		
+		        "OCU500", "OCUPINF", "EMPLPSEC",
+		        "P505R4", "P506R4", "P507",
+		        "P510", "P510A1", "P510B",
+		        "P511A", "P512A", "P512B",
+		
+		        "P558A1", "P558A2", "P558A3",
+		        "P558A4", "P558A5",
+		        "P558B1", "P558B2",
+		
+		        "P558D2_2",
+		
+		        "I524A1", "I530A", "I513T",
+		
+		        "FAC500A"
+		    },
+		
+		    MissingColumns = List.Difference(
+		        SelectedColumns,
+		        Table.ColumnNames(PromotedHeaders)
+		    ),
+		
+		    AllowedMissing = if year >= 2024
+		        then {"OCUPINF", "EMPLPSEC"}
+		        else {},
+		
+		    UnexpectedMissing = List.Difference(
+		        MissingColumns,
+		        AllowedMissing
+		    ),
+		
+		    SelectedData =
+		        if List.IsEmpty(UnexpectedMissing)
+		        then Table.SelectColumns(
+		            PromotedHeaders,
+		            SelectedColumns,
+		            MissingField.UseNull
+		        )
+		        else error (
+		            "Columnas requeridas ausentes: " &
+		            Text.Combine(UnexpectedMissing, ", ")
+		        )
+		
+		in
+		    SelectedData
+		in
+		    Origen
+	lineageTag: b42a65e2-e9a7-47c1-ad11-93ef8a30353d
+	queryGroup: 00_Functions
+
+	annotation PBI_ResultType = Function
+
+expression Raw_ENAHO_2022 =
+		let
+		    Source = fn_Read_ENAHO(2022)
+		in
+		    Source
+	lineageTag: 3cfef381-8732-457d-a646-0e0dacb24da1
+	queryGroup: 01_Raw
+
+	annotation PBI_ResultType = Table
+
+expression Raw_ENAHO_2023 =
+		let
+		    Source = fn_Read_ENAHO(2023)
+		in
+		    Source
+	lineageTag: 0a2fb9cc-dfd2-40cd-aaf0-aad3a96c0288
+	queryGroup: 01_Raw
+
+	annotation PBI_ResultType = Table
+
+expression Raw_ENAHO_2024 =
+		let
+		    Source = fn_Read_ENAHO(2024)
+		in
+		    Source
+	lineageTag: fc4fb9db-fbe0-4b97-986e-8af66f4a5926
+	queryGroup: 01_Raw
+
+	annotation PBI_ResultType = Table
+
+expression Raw_ENAHO_2025 =
+		let
+		    Source = fn_Read_ENAHO(2025)
+		in
+		    Source
+	lineageTag: fd717e46-b2a8-4e35-a765-90d1b0774495
+	queryGroup: 01_Raw
+
+	annotation PBI_ResultType = Table
+
+expression Raw_CIIU =
+		let
+		    Source = Csv.Document(
+		        File.Contents(
+		            pRootPath &
+		            "\Data\raw\catalogs\ENAHO-TABLA-CIIU-REV4.csv"
+		        ),
+		        [
+		            Delimiter = ",",
+		            Encoding = 28591,
+		            QuoteStyle = QuoteStyle.Csv
+		        ]
+		    ),
+		
+		    PromotedHeaders = Table.PromoteHeaders(
+		        Source,
+		        [PromoteAllScalars = true]
+		    )
+		
+		in
+		    PromotedHeaders
+	lineageTag: 510909ac-8171-478a-b1eb-b8aa7d8d02d0
+	queryGroup: 01_Raw
+
+	annotation PBI_ResultType = Table
+
+expression Raw_CNO =
+		let
+		    Source = Csv.Document(
+		        File.Contents(
+		            pRootPath &
+		            "\Data\raw\catalogs\ENAHO-TABLA-CNO-2015.csv"
+		        ),
+		        [
+		            Delimiter = ",",
+		            Encoding = 28591,
+		            QuoteStyle = QuoteStyle.Csv
+		        ]
+		    ),
+		
+		    PromotedHeaders = Table.PromoteHeaders(
+		        Source,
+		        [PromoteAllScalars = true]
+		    )
+		
+		in
+		    PromotedHeaders
+	lineageTag: 3815c4f7-345f-4c12-a23b-452c7d063e83
+	queryGroup: 01_Raw
+
+	annotation PBI_ResultType = Table
+
+expression Raw_Geografia =
+		let
+		    Source = Csv.Document(
+		        File.Contents(
+		            pRootPath &
+		            "\Data\references\Dim_Geografia_Poblacion.csv"
+		        ),
+		        [
+		            Delimiter = ",",
+		            Encoding = 65001,
+		            QuoteStyle = QuoteStyle.Csv
+		        ]
+		    ),
+		
+		    PromotedHeaders = Table.PromoteHeaders(
+		        Source,
+		        [PromoteAllScalars = true]
+		    )
+		
+		in
+		    PromotedHeaders
+	lineageTag: 10ad372d-01b8-4956-a1c7-5dfa1ee1cfa2
+	queryGroup: 01_Raw
+
+	annotation PBI_ResultType = Table
+
+expression Stg_ENAHO =
+		let
+		    Source = Table.Combine({
+		        Raw_ENAHO_2021,
+		        Raw_ENAHO_2022,
+		        Raw_ENAHO_2023,
+		        Raw_ENAHO_2024,
+		        Raw_ENAHO_2025
+		    })
+		in
+		    Source
+	lineageTag: 2416c1ab-7189-4c38-95e9-2e25ddae6f73
+	queryGroup: 02_Staging
+
+	annotation PBI_ResultType = Table
+
+expression Val_ENAHO_RowCount =
+		let
+		    Source = Stg_ENAHO,
+		
+		    Summary = Table.Group(
+		        Source,
+		        {"AÑO"},
+		        {
+		            {
+		                "N_REGISTROS",
+		                each Table.RowCount(_),
+		                Int64.Type
+		            }
+		        }
+		    ),
+		
+		    Sorted = Table.Sort(
+		        Summary,
+		        {{"AÑO", Order.Ascending}}
+		    )
+		
+		in
+		    Sorted
+	lineageTag: e25f3547-519b-4560-9817-b09c5307a99e
+	queryGroup: 04_Validation
+
+	annotation PBI_ResultType = Table
+
+expression Val_Fact_Empleo =
+		let
+		    Source = Fact_Empleo,
+		
+		    Summary = Table.Group(
+		        Source,
+		        {"ANIO"},
+		        {
+		            {
+		                "N_OCUPADOS",
+		                each Table.RowCount(_),
+		                Int64.Type
+		            },
+		
+		            {
+		                "N_RESIDENTES",
+		                each List.Sum(
+		                    [FLAG_RESIDENTE_HABITUAL]
+		                ),
+		                Int64.Type
+		            },
+		
+		            {
+		                "ID_UNICOS",
+		                each List.Count(
+		                    List.Distinct([ID_REGISTRO])
+		                ),
+		                Int64.Type
+		            },
+		
+		            {
+		                "POBLACION_OCUPADA",
+		                each List.Sum([FAC500A]),
+		                type number
+		            },
+		
+		            {
+		                "POBLACION_RESIDENTE",
+		                each List.Sum(
+		                    Table.SelectRows(
+		                        _,
+		                        each [FLAG_RESIDENTE_HABITUAL] = 1
+		                    )[FAC500A]
+		                ),
+		                type number
+		            }
+		        }
+		    ),
+		
+		    Sorted = Table.Sort(
+		        Summary,
+		        {{"ANIO", Order.Ascending}}
+		    )
+		
+		in
+		    Sorted
+	lineageTag: 85dbc834-6134-4231-af30-30b27443a34e
+	queryGroup: 04_Validation
+
+	annotation PBI_ResultType = Table
+
+expression Val_Referential_Integrity =
+		let
+		    Source = Fact_Empleo,
+		
+		    Relationships = {
+		        {"Tiempo", "ID_TIEMPO", Dim_Tiempo, "ID_TIEMPO"},
+		        {"Geografia", "UBIGEO", Dim_Geografia, "UBIGEO"},
+		        {"Sector", "COD_CIIU", Dim_Sector_CIIU, "COD_CIIU"},
+		        {"Ocupacion", "COD_CNO", Dim_Ocupacion_CNO, "COD_CNO"},
+		        {"Sexo", "ID_SEXO", Dim_Sexo, "ID_SEXO"},
+		        {"Educacion", "ID_EDUCACION", Dim_Educacion, "ID_EDUCACION"},
+		        {"Grupo Etario", "ID_GRUPO_ETARIO", Dim_Grupo_Etario, "ID_GRUPO_ETARIO"}
+		    },
+		
+		    TotalRows = Table.RowCount(Source),
+		
+		    Validation = List.Transform(
+		        Relationships,
+		        (relation) =>
+		            let
+		                DimensionName = relation{0},
+		                ForeignKey = relation{1},
+		                Dimension = relation{2},
+		                PrimaryKey = relation{3},
+		
+		                ValidKeys = List.Buffer(
+		                    List.RemoveNulls(
+		                        Table.Column(Dimension, PrimaryKey)
+		                    )
+		                ),
+		
+		                FactKeys = Table.Column(
+		                    Source,
+		                    ForeignKey
+		                ),
+		
+		                NullKeys = List.Count(
+		                    List.Select(
+		                        FactKeys,
+		                        each _ = null
+		                    )
+		                ),
+		
+		                OrphanKeys = List.Count(
+		                    List.Select(
+		                        FactKeys,
+		                        each _ <> null
+		                            and not List.Contains(ValidKeys, _)
+		                    )
+		                ),
+		
+		                MatchedKeys = TotalRows
+		                    - NullKeys
+		                    - OrphanKeys,
+		
+		                Integrity = MatchedKeys / TotalRows * 100
+		
+		            in
+		                [
+		                    DIMENSION = DimensionName,
+		                    N_REGISTROS = TotalRows,
+		                    FK_NULAS = NullKeys,
+		                    FK_HUERFANAS = OrphanKeys,
+		                    COINCIDENCIAS = MatchedKeys,
+		                    INTEGRIDAD_PCT = Integrity
+		                ]
+		    ),
+		
+		    Result = Table.FromRecords(Validation)
+		
+		in
+		    Result
+	lineageTag: 7690fdcd-1a6c-4220-8eb0-3d5f7d9aaa7c
+	queryGroup: 04_Validation
+
+	annotation PBI_ResultType = Table
+
+expression Stg_ENAHO_Clean =
+		let
+		    // 1. Fuente consolidada
+		    Source = Stg_ENAHO,
+		
+		    // 2. Eliminar espacios y homologar valores vacíos
+		    CleanText = Table.TransformColumns(
+		        Source,
+		        List.Transform(
+		            Table.ColumnNames(Source),
+		            (col) => {
+		                col,
+		                each
+		                    if _ = null then null
+		                    else if Text.Trim(Text.From(_)) = ""
+		                    then null
+		                    else Text.Trim(Text.From(_)),
+		                type nullable text
+		            }
+		        )
+		    ),
+		
+		    // 3. Renombrar la variable temporal
+		    RenamedColumns = Table.RenameColumns(
+		        CleanText,
+		        {{"AÑO", "ANIO"}}
+		    ),
+		
+		    // 4. Normalizar códigos geográficos y laborales
+		    NormalizedCodes = Table.TransformColumns(
+		        RenamedColumns,
+		        {
+		            {"UBIGEO", each Text.PadStart(_, 6, "0"),
+		                type nullable text},
+		
+		            {"P505R4", each Text.PadStart(_, 4, "0"),
+		                type nullable text},
+		
+		            {"P506R4", each Text.PadStart(_, 4, "0"),
+		                type nullable text}
+		        }
+		    ),
+		
+		    // 5. Construir la clave primaria
+		    AddedID = Table.AddColumn(
+		        NormalizedCodes,
+		        "ID_REGISTRO",
+		        each Text.Combine({
+		            [ANIO],
+		            [CONGLOME],
+		            [VIVIENDA],
+		            [HOGAR],
+		            [CODPERSO]
+		        }),
+		        type text
+		    ),
+		
+		    // 6. Homologar separadores decimales
+		    NumericDecimals = Table.TransformColumns(
+		        AddedID,
+		        List.Transform(
+		            {"FAC500A", "I524A1", "I530A", "I513T"},
+		            (col) => {
+		                col,
+		                each
+		                    if _ = null then null
+		                    else Number.FromText(
+		                        Text.Replace(_, ",", "."),
+		                        "en-US"
+		                    ),
+		                type nullable number
+		            }
+		        )
+		    ),
+		
+		    // 7. Convertir variables enteras
+		    ChangedTypes = Table.TransformColumnTypes(
+		        NumericDecimals,
+		        {
+		            {"ANIO", Int64.Type},
+		            {"MES", Int64.Type},
+		            {"P208A", Int64.Type},
+		            {"P207", Int64.Type},
+		            {"P301A", Int64.Type},
+		            {"OCU500", Int64.Type},
+		            {"OCUPINF", Int64.Type},
+		            {"EMPLPSEC", Int64.Type},
+		            {"P204", Int64.Type},
+		            {"P205", Int64.Type},
+		            {"P206", Int64.Type}
+		        },
+		        "en-US"
+		    ),
+		
+		    // 8. Disponibilidad de informalidad
+		    AddedAvailability = Table.AddColumn(
+		        ChangedTypes,
+		        "DISPONIBILIDAD_INFORMALIDAD",
+		        each if [ANIO] <= 2023
+		            then 1
+		            else 0,
+		        Int64.Type
+		    )
+		
+		in
+		    AddedAvailability
+	lineageTag: 2895b73a-ea8b-46a9-9fee-d1f1a0029c30
+	queryGroup: 02_Staging
+
+	annotation PBI_ResultType = Table
+
+/// Ruta completa del CSV con la informalidad reconstruida 2021-2025 (ocupinf_reconstruido.csv)
+expression pRutaOcupinf = "C:\Séptimo Ciclo\SGBD2\Trabajo Final\Entregables\ocupinf_reconstruido.csv" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
+	lineageTag: dd682c7d-e2ba-4ad2-99de-1d3b9c8a9605
+	queryGroup: 00_Parameters
+
+/// Informalidad reconstruida (estimacion propia del equipo) para ENAHO 2021-2025. Una fila por persona ocupada.
+expression Raw_OCUPINF_Reconstruido =
+		let
+		    // 1. Leer el CSV generado por reconstruir_ocupinf.py (UTF-8 con BOM)
+		    Source = Csv.Document(
+		        File.Contents(pRutaOcupinf),
+		        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+		    ),
+		
+		    // 2. Usar la primera fila como encabezado
+		    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		
+		    // 3. Mantener las claves como texto para conservar los ceros iniciales
+		    TextKeys = Table.TransformColumnTypes(
+		        PromotedHeaders,
+		        {
+		            {"ANIO", type text},
+		            {"CONGLOME", type text},
+		            {"VIVIENDA", type text},
+		            {"HOGAR", type text},
+		            {"CODPERSO", type text},
+		            {"OCUPINF_RECONSTRUIDO", type text}
+		        }
+		    ),
+		
+		    // 4. Construir la misma clave primaria que usa Stg_ENAHO_Clean
+		    AddedID = Table.AddColumn(
+		        TextKeys,
+		        "ID_REGISTRO",
+		        each Text.Combine({[ANIO], [CONGLOME], [VIVIENDA], [HOGAR], [CODPERSO]}),
+		        type text
+		    ),
+		
+		    // 5. Conservar solo la clave y la clasificacion
+		    SelectedColumns = Table.SelectColumns(
+		        AddedID,
+		        {"ID_REGISTRO", "OCUPINF_RECONSTRUIDO"}
+		    ),
+		
+		    // 6. Tipar la clasificacion (1 = informal, 2 = formal)
+		    TypedResult = Table.TransformColumnTypes(
+		        SelectedColumns,
+		        {{"OCUPINF_RECONSTRUIDO", Int64.Type}}
+		    )
+		in
+		    TypedResult
+	lineageTag: 773988e4-905b-4c46-9d44-c891aec605e4
+	queryGroup: 01_Raw
+
+/// Carpeta con los XLSX de poblacion del INEI (proyeccion distrital 2018-2026 y Lib1722 cap0201)
+expression pRutaDatosINEI = "C:\Séptimo Ciclo\SGBD2\Trabajo Final\Datos_INEI" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
+	lineageTag: 43915af1-6377-4d48-acd1-ec0c77faa2c5
+	queryGroup: 00_Parameters
+

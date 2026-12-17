@@ -1,0 +1,45 @@
+table Dim_Sexo
+	lineageTag: 02da991f-90a0-4f0e-9b35-8b1abee449c4
+
+	column ID_SEXO
+		dataType: int64
+		formatString: 0
+		lineageTag: a65149ee-3e5d-4c63-b096-4fe1e1c37b48
+		summarizeBy: none
+		sourceColumn: ID_SEXO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sexo
+		dataType: string
+		lineageTag: 4fa5706a-f063-4a74-a235-c0b4cf48d72d
+		summarizeBy: none
+		sourceColumn: Sexo
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Sexo = m
+		mode: import
+		queryGroup: 03_Data_Mart
+		source =
+				let
+				    Source = #table(
+				        type table [
+				            ID_SEXO = Int64.Type,
+				            SEXO = text
+				        ],
+				        {
+				            {1, "Hombre"},
+				            {2, "Mujer"}
+				        }
+				    ),
+				    #"Columnas con nombre cambiado" = Table.RenameColumns(Source,{{"SEXO", "Sexo"}})
+				in
+				    #"Columnas con nombre cambiado"
+
+	annotation PBI_ResultType = Table
+

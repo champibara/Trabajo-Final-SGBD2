@@ -1,0 +1,85 @@
+table Dim_Grupo_Etario
+	lineageTag: 0a940123-272a-4988-8da8-5216c1ed0e76
+
+	column ID_GRUPO_ETARIO
+		dataType: int64
+		formatString: 0
+		lineageTag: c0080aa5-1f2b-4a33-9c1a-2a51e7f77694
+		summarizeBy: none
+		sourceColumn: ID_GRUPO_ETARIO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column GRUPO_ETARIO
+		dataType: string
+		lineageTag: fab4bd6d-cfb6-44df-826d-7097bb8a6b21
+		summarizeBy: none
+		sourceColumn: GRUPO_ETARIO
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ETAPA_VIDA
+		dataType: string
+		lineageTag: ea1390f7-3bb1-43ae-ae75-597562294990
+		summarizeBy: none
+		sourceColumn: ETAPA_VIDA
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column EDAD_MIN
+		dataType: double
+		lineageTag: cc7f7b2a-a1a0-408e-a62c-001a6acc1ccd
+		summarizeBy: none
+		sourceColumn: EDAD_MIN
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column EDAD_MAX
+		dataType: double
+		lineageTag: 0f432e36-0f74-434a-967f-6257e6922059
+		summarizeBy: none
+		sourceColumn: EDAD_MAX
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Dim_Grupo_Etario = m
+		mode: import
+		queryGroup: 03_Data_Mart
+		source =
+				let
+				    Source = #table(
+				        type table [
+				            ID_GRUPO_ETARIO = Int64.Type,
+				            GRUPO_ETARIO = text,
+				            ETAPA_VIDA = text,
+				            EDAD_MIN = nullable number,
+				            EDAD_MAX = nullable number
+				        ],
+				        {
+				            {0, "Sin información", "Sin información", null, null},
+				            {1, "14 - 17 años", "Adolescente", 14, 17},
+				            {2, "18 - 29 años", "Joven", 18, 29},
+				            {3, "30 - 44 años", "Adulto joven", 30, 44},
+				            {4, "45 - 59 años", "Adulto maduro", 45, 59},
+				            {5, "60 años a más", "Adulto mayor", 60, 98}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

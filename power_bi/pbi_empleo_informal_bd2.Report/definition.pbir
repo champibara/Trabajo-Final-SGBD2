@@ -1,0 +1,8 @@
+{
+  "version": "4.0",
+  "datasetReference": {
+    "byPath": {
+      "path": "../pbi_empleo_informal_bd2.SemanticModel"
+    }
+  }
+}

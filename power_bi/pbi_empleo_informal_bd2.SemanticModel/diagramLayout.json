@@ -1,0 +1,164 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 145.8999060629771,
+            "y": 795.58913432573058
+          },
+          "nodeIndex": "Dim_Educacion",
+          "nodeLineageTag": "fd78dab9-9f1b-4acc-9cfe-f27fc7568504",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 906.73141247656065,
+            "y": 642.82488105855657
+          },
+          "nodeIndex": "Dim_Geografia",
+          "nodeLineageTag": "b308752c-383b-462f-b59a-010b8cd42e17",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 456.19592548223511,
+            "y": 752.15652837407742
+          },
+          "nodeIndex": "Dim_Grupo_Etario",
+          "nodeLineageTag": "0a940123-272a-4988-8da8-5216c1ed0e76",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 524.07372070668453,
+            "y": 0
+          },
+          "nodeIndex": "Dim_Ocupacion_CNO",
+          "nodeLineageTag": "affe72b8-19ea-4ee1-bed9-38bc9fb01d36",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 18.469942064512992,
+            "y": 1.1042223710936128
+          },
+          "nodeIndex": "Dim_Sector_CIIU",
+          "nodeLineageTag": "32058a54-3c2d-4d97-8cce-2a778fc19d41",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 329.31213716833525
+          },
+          "nodeIndex": "Dim_Sexo",
+          "nodeLineageTag": "02da991f-90a0-4f0e-9b35-8b1abee449c4",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 923.66765264518563,
+            "y": 0
+          },
+          "nodeIndex": "Dim_Tiempo",
+          "nodeLineageTag": "3a467172-466e-4ace-8537-fa1950cd9907",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 427.29889358731532,
+            "y": 253.84882652842469
+          },
+          "nodeIndex": "Fact_Empleo",
+          "nodeLineageTag": "2d78e0fe-c049-4c4e-84be-a4ca1c0fd619",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1207.6676526451856,
+            "y": 385.79456716286529
+          },
+          "nodeIndex": "Medidas",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1491.6676526451856,
+            "y": 373.79456716286529
+          },
+          "nodeIndex": "Poblacion_Departamento",
+          "nodeLineageTag": "e3b52e8e-6ddf-498f-a640-8d377ba53aea",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1775.6676526451856,
+            "y": 409.79456716286529
+          },
+          "nodeIndex": "Poblacion_Distrital",
+          "nodeLineageTag": "0ad8c51e-6cee-4f3b-8c84-94cdcdba950d",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas las tablas",
+      "zoomValue": 44.230911415480783,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas las tablas",
+  "defaultDiagram": "Todas las tablas"
+}

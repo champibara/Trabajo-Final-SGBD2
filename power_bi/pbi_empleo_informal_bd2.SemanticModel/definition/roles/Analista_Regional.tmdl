@@ -1,0 +1,10 @@
+/// Solo ve un departamento (en la demo, Cusco, codigo 08). Filtra Dim_Geografia y Poblacion_Departamento. En produccion el departamento se asigna por usuario.
+role Analista_Regional
+	modelPermission: read
+
+	tablePermission Dim_Geografia = Dim_Geografia[COD_DEPARTAMENTO] = "08"
+
+	tablePermission Poblacion_Departamento = Poblacion_Departamento[COD_DEPARTAMENTO] = "08"
+
+	annotation PBI_Id = 2f9bab4c37e5428b818de6c636645b0b
+
