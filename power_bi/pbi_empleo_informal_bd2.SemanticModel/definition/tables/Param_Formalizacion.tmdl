@@ -1,0 +1,32 @@
+table Param_Formalizacion
+	lineageTag: f1a2b3c4-d5e6-47f8-9a0b-1c2d3e4f5a6b
+
+	column 'Meta Formalizacion'
+		dataType: double
+		formatString: 0%
+		lineageTag: a1b2c3d4-e5f6-47a8-9b0c-1d2e3f4a5b6c
+		summarizeBy: none
+		sourceColumn: Meta Formalizacion
+
+		annotation SummarizationSetBy = User
+
+	partition Param_Formalizacion = m
+		mode: import
+		queryGroup: 03_Data_Mart
+		source =
+				let
+				    Source = #table(
+				        type table [#"Meta Formalizacion" = number],
+				        {
+				            {0.05},
+				            {0.10},
+				            {0.15},
+				            {0.20},
+				            {0.25},
+				            {0.30}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

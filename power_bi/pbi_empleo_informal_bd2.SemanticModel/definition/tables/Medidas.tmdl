@@ -374,6 +374,309 @@ table Medidas
 		displayFolder: KPI
 		lineageTag: b595b9f9-6360-4f2e-ae83-bee482cc1b33
 
+
+	/// Masa total de ingresos laborales anualizados (en millones de soles) de residentes habituales ocupados que declaran ingreso (I524A1 / I530A ponderado por FAC500A).
+	measure 'Masa Ingreso Laboral Total (S/ Mill)' =
+			IF(
+			    HASONEVALUE(Dim_Tiempo[Año])
+			        && COUNTROWS(VALUES(Dim_Tiempo[ID_TIEMPO])) = 12,
+			    DIVIDE(
+			        SUMX(
+			            Fact_Empleo,
+			            IF(
+			                Fact_Empleo[FLAG_RESIDENTE_HABITUAL] = 1
+			                    && (NOT ISBLANK(Fact_Empleo[I524A1]) || NOT ISBLANK(Fact_Empleo[I530A])),
+			                Fact_Empleo[FAC500A] * COALESCE(Fact_Empleo[I524A1], Fact_Empleo[I530A])
+			            )
+			        ),
+			        1000000
+			    )
+			)
+		formatString: #,0.0
+		displayFolder: Impacto Economico
+		lineageTag: e1010001-1111-4000-8000-000000000001
+
+	/// Masa de ingresos laborales anualizados generada por el empleo formal (en millones de soles).
+	measure 'Masa Ingreso Formal (S/ Mill)' =
+			CALCULATE(
+			    [Masa Ingreso Laboral Total (S/ Mill)],
+			    Fact_Empleo[FLAG_FORMAL] = 1
+			)
+		formatString: #,0.0
+		displayFolder: Impacto Economico
+		lineageTag: e1010002-1111-4000-8000-000000000002
+
+	/// Masa de ingresos laborales anualizados generada por el empleo informal (en millones de soles).
+	measure 'Masa Ingreso Informal (S/ Mill)' =
+			CALCULATE(
+			    [Masa Ingreso Laboral Total (S/ Mill)],
+			    Fact_Empleo[FLAG_INFORMAL] = 1
+			)
+		formatString: #,0.0
+		displayFolder: Impacto Economico
+		lineageTag: e1010003-1111-4000-8000-000000000003
+
+	/// Porcentaje de la masa total de ingresos laborales que proviene del empleo informal.
+	measure 'Participacion Masa Informal (%)' =
+			DIVIDE(
+			    [Masa Ingreso Informal (S/ Mill)],
+			    [Masa Ingreso Laboral Total (S/ Mill)]
+			)
+		formatString: 0.0%
+		displayFolder: Impacto Economico
+		lineageTag: e1010004-1111-4000-8000-000000000004
+
+	/// Porcentaje de formalizacion seleccionado en el simulador (por defecto 10%).
+	measure 'Escenario Formalizacion %' =
+			SELECTEDVALUE(Param_Formalizacion[Meta Formalizacion], 0.10)
+		formatString: 0%
+		displayFolder: Impacto Economico
+		lineageTag: e1010005-1111-4000-8000-000000000005
+
+	/// Cantidad estimada de trabajadores que pasarian a la formalidad segun el escenario seleccionado.
+	measure 'Trabajadores a Formalizar (Est)' =
+			[Empleo Informal] * [Escenario Formalizacion %]
+		formatString: #,0
+		displayFolder: Impacto Economico
+		lineageTag: e1010006-1111-4000-8000-000000000006
+
+	/// Ganancia anual estimada en masa de ingreso laboral (S/ Millones) si los trabajadores formalizados convergen al ingreso promedio formal de su mismo segmento.
+	measure 'Ganancia Masa Laboral (S/ Mill)' =
+			VAR _trab = [Trabajadores a Formalizar (Est)]
+			VAR _brecha = [Brecha Ingreso Formal Menos Informal]
+			RETURN
+			    IF(
+			        NOT ISBLANK(_trab) && NOT ISBLANK(_brecha) && _brecha > 0,
+			        DIVIDE(_trab * _brecha, 1000000)
+			    )
+		formatString: +#,0.0;-#,0.0;0.0
+		displayFolder: Impacto Economico
+		lineageTag: e1010007-1111-4000-8000-000000000007
+
+	/// Expansion porcentual estimada de la masa de ingreso laboral (proxy del PBI por enfoque del ingreso laboral) bajo el escenario de formalizacion.
+	measure 'Crecimiento Masa Laboral (%)' =
+			DIVIDE(
+			    [Ganancia Masa Laboral (S/ Mill)],
+			    [Masa Ingreso Laboral Total (S/ Mill)]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Impacto Economico
+		lineageTag: e1010008-1111-4000-8000-000000000008
+
+	/// Estimacion de nuevos trabajadores que ingresarian al sistema de pensiones al formalizarse.
+	measure 'Nuevos Aportantes Pension (Est)' =
+			[Trabajadores a Formalizar (Est)] * [Porcentaje Informales sin Pension]
+		formatString: #,0
+		displayFolder: Impacto Economico
+		lineageTag: e1010009-1111-4000-8000-000000000009
+
+
+	/// PBI nominal oficial del Peru (en millones de soles) segun INEI / BCRP (2021-2025).
+	measure 'PBI Nominal (S/ Mill)' =
+			VAR _anio = SELECTEDVALUE(Dim_Tiempo[Año])
+			RETURN
+			    IF(
+			        NOT ISBLANK(_anio),
+			        CALCULATE(
+			            SUM(Contexto_Macro_INEI[PBI_Nominal_Mill]),
+			            Contexto_Macro_INEI[ANIO] = _anio
+			        ),
+			        AVERAGE(Contexto_Macro_INEI[PBI_Nominal_Mill])
+			    )
+		formatString: #,0
+		displayFolder: Proyeccion 2026
+		lineageTag: p2026001-1111-4000-8000-000000000001
+
+	/// Tasa oficial de pobreza monetaria nacional del Peru (INEI - ENAHO 2021-2025).
+	measure 'Pobreza Monetaria (%)' =
+			VAR _anio = SELECTEDVALUE(Dim_Tiempo[Año])
+			RETURN
+			    IF(
+			        NOT ISBLANK(_anio),
+			        CALCULATE(
+			            AVERAGE(Contexto_Macro_INEI[Tasa_Pobreza_Monetaria]),
+			            Contexto_Macro_INEI[ANIO] = _anio
+			        ),
+			        AVERAGE(Contexto_Macro_INEI[Tasa_Pobreza_Monetaria])
+			    )
+		formatString: 0.0%
+		displayFolder: Proyeccion 2026
+		lineageTag: p2026002-1111-4000-8000-000000000002
+
+	/// Proyeccion 2026 de la Tasa de Informalidad mediante regresion lineal OLS sobre la serie 2021-2025.
+	measure 'Tasa Informalidad Proy 2026' =
+			VAR _t =
+			    ADDCOLUMNS(
+			        ALL(Dim_Tiempo[Año]),
+			        "@y", CALCULATE([Tasa de Informalidad])
+			    )
+			VAR _tf = FILTER(_t, NOT ISBLANK([@y]) && Dim_Tiempo[Año] >= 2021 && Dim_Tiempo[Año] <= 2025)
+			VAR _n = COUNTROWS(_tf)
+			VAR _xBar = AVERAGEX(_tf, Dim_Tiempo[Año])
+			VAR _yBar = AVERAGEX(_tf, [@y])
+			VAR _num = SUMX(_tf, (Dim_Tiempo[Año] - _xBar) * ([@y] - _yBar))
+			VAR _den = SUMX(_tf, (Dim_Tiempo[Año] - _xBar) * (Dim_Tiempo[Año] - _xBar))
+			VAR _slope = DIVIDE(_num, _den, 0)
+			VAR _intercept = _yBar - _slope * _xBar
+			RETURN
+			    IF(_n >= 2, _intercept + _slope * 2026)
+		formatString: 0.0%
+		displayFolder: Proyeccion 2026
+		lineageTag: p2026003-1111-4000-8000-000000000003
+
+	/// Proyeccion 2026 del Empleo Informal mediante regresion lineal OLS sobre la serie 2021-2025.
+	measure 'Empleo Informal Proy 2026' =
+			VAR _t =
+			    ADDCOLUMNS(
+			        ALL(Dim_Tiempo[Año]),
+			        "@y", CALCULATE([Empleo Informal])
+			    )
+			VAR _tf = FILTER(_t, NOT ISBLANK([@y]) && Dim_Tiempo[Año] >= 2021 && Dim_Tiempo[Año] <= 2025)
+			VAR _n = COUNTROWS(_tf)
+			VAR _xBar = AVERAGEX(_tf, Dim_Tiempo[Año])
+			VAR _yBar = AVERAGEX(_tf, [@y])
+			VAR _num = SUMX(_tf, (Dim_Tiempo[Año] - _xBar) * ([@y] - _yBar))
+			VAR _den = SUMX(_tf, (Dim_Tiempo[Año] - _xBar) * (Dim_Tiempo[Año] - _xBar))
+			VAR _slope = DIVIDE(_num, _den, 0)
+			VAR _intercept = _yBar - _slope * _xBar
+			RETURN
+			    IF(_n >= 2, _intercept + _slope * 2026)
+		formatString: #,0
+		displayFolder: Proyeccion 2026
+		lineageTag: p2026004-1111-4000-8000-000000000004
+
+	/// Proyeccion 2026 del PBI Nominal del Peru (S/ Millones) mediante regresion lineal OLS 2021-2025.
+	measure 'PBI Proyectado 2026 (S/ Mill)' =
+			VAR _tf = ALL(Contexto_Macro_INEI)
+			VAR _xBar = AVERAGEX(_tf, Contexto_Macro_INEI[ANIO])
+			VAR _yBar = AVERAGEX(_tf, Contexto_Macro_INEI[PBI_Nominal_Mill])
+			VAR _num = SUMX(_tf, (Contexto_Macro_INEI[ANIO] - _xBar) * (Contexto_Macro_INEI[PBI_Nominal_Mill] - _yBar))
+			VAR _den = SUMX(_tf, (Contexto_Macro_INEI[ANIO] - _xBar) * (Contexto_Macro_INEI[ANIO] - _xBar))
+			VAR _slope = DIVIDE(_num, _den, 0)
+			VAR _intercept = _yBar - _slope * _xBar
+			RETURN
+			    _intercept + _slope * 2026
+		formatString: #,0
+		displayFolder: Proyeccion 2026
+		lineageTag: p2026005-1111-4000-8000-000000000005
+
+	/// Ganancia estimada en 2026 (S/ Millones) al formalizar el % seleccionado en el simulador usando la brecha salarial observada en 2025.
+	measure 'Ganancia 2026 (S/ Mill)' =
+			VAR _emp26 = [Empleo Informal Proy 2026]
+			VAR _brecha25 =
+			    CALCULATE(
+			        [Brecha Ingreso Formal Menos Informal],
+			        REMOVEFILTERS(Dim_Tiempo),
+			        Dim_Tiempo[Año] = 2025
+			    )
+			RETURN
+			    IF(
+			        NOT ISBLANK(_emp26) && NOT ISBLANK(_brecha25) && _brecha25 > 0,
+			        DIVIDE(_emp26 * [Escenario Formalizacion %] * _brecha25, 1000000)
+			    )
+		formatString: +#,0;-#,0;0
+		displayFolder: Proyeccion 2026
+		lineageTag: p2026006-1111-4000-8000-000000000006
+
+	/// Crecimiento % estimado sobre el PBI Nacional Proyectado 2026 al formalizar el % seleccionado.
+	measure 'Impacto % en PBI 2026' =
+			DIVIDE(
+			    [Ganancia 2026 (S/ Mill)],
+			    [PBI Proyectado 2026 (S/ Mill)]
+			)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Proyeccion 2026
+		lineageTag: p2026007-1111-4000-8000-000000000007
+
+	/// Tasa de informalidad filtrada al Top 5 de departamentos con mayor informalidad.
+	measure 'Tasa Informalidad Top 5' =
+			IF(
+			    RANKX(
+			        ALLSELECTED(Dim_Geografia[Departamento]),
+			        [Tasa de Informalidad],
+			        ,
+			        DESC,
+			        Dense
+			    ) <= 5,
+			    [Tasa de Informalidad]
+			)
+		formatString: 0.0%
+		displayFolder: KPI
+		lineageTag: p2026008-1111-4000-8000-000000000008
+
+
+	/// Tasa de informalidad observada por año (2021-2025) sobre el eje Serie_Anios_Proyeccion.
+	measure 'Informalidad Observada (2021-2025)' =
+			VAR _a = SELECTEDVALUE(Serie_Anios_Proyeccion[ANIO])
+			RETURN
+			    IF(
+			        _a >= 2021 && _a <= 2025,
+			        CALCULATE(
+			            [Tasa de Informalidad],
+			            REMOVEFILTERS(Dim_Tiempo),
+			            Dim_Tiempo[Año] = _a
+			        )
+			    )
+		formatString: 0.0%
+		displayFolder: Proyeccion 2026
+		lineageTag: p2026009-1111-4000-8000-000000000009
+
+	/// Segmento proyectado a 2026 (conecta 2025 real con 2026 regresion OLS) para graficar en rojo.
+	measure 'Proyeccion 2026 (Tendencia Roja)' =
+			VAR _a = SELECTEDVALUE(Serie_Anios_Proyeccion[ANIO])
+			RETURN
+			    SWITCH(
+			        _a,
+			        2025, CALCULATE([Tasa de Informalidad], REMOVEFILTERS(Dim_Tiempo), Dim_Tiempo[Año] = 2025),
+			        2026, [Tasa Informalidad Proy 2026],
+			        BLANK()
+			    )
+		formatString: 0.0%
+		displayFolder: Proyeccion 2026
+		lineageTag: p2026010-1111-4000-8000-000000000010
+
+	/// Empleo informal filtrado al Top 10 de sectores CIIU con mayor volumen de informalidad.
+	measure 'Empleo Informal Top 10 Sector' =
+			IF(
+			    RANKX(
+			        ALLSELECTED(Dim_Sector_CIIU[ACTIVIDAD_ECONOMICA]),
+			        [Empleo Informal],
+			        ,
+			        DESC,
+			        Dense
+			    ) <= 10,
+			    [Empleo Informal]
+			)
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: p2026011-1111-4000-8000-000000000011
+
+
+	/// PBI nominal oficial por anio sobre Serie_Anios_Proyeccion (2021-2025) y proyectado en 2026.
+	measure 'PBI Nominal (Serie)' =
+			VAR _a = SELECTEDVALUE(Serie_Anios_Proyeccion[ANIO])
+			RETURN
+			    IF(
+			        _a >= 2021 && _a <= 2025,
+			        CALCULATE(SUM(Contexto_Macro_INEI[PBI_Nominal_Mill]), Contexto_Macro_INEI[ANIO] = _a),
+			        IF(_a = 2026, [PBI Proyectado 2026 (S/ Mill)])
+			    )
+		formatString: #,0
+		displayFolder: Proyeccion 2026
+		lineageTag: p2026012-1111-4000-8000-000000000012
+
+	/// Pobreza monetaria oficial (INEI) por anio sobre Serie_Anios_Proyeccion (2021-2025).
+	measure 'Pobreza Monetaria (Serie)' =
+			VAR _a = SELECTEDVALUE(Serie_Anios_Proyeccion[ANIO])
+			RETURN
+			    IF(
+			        _a >= 2021 && _a <= 2025,
+			        CALCULATE(AVERAGE(Contexto_Macro_INEI[Tasa_Pobreza_Monetaria]), Contexto_Macro_INEI[ANIO] = _a)
+			    )
+		formatString: 0.0%
+		displayFolder: Proyeccion 2026
+		lineageTag: p2026013-1111-4000-8000-000000000013
+
 	column Auxiliar
 		formatString: 0
 		lineageTag: dd89ae1e-f092-4a50-b6b0-7b1b2ee0054c

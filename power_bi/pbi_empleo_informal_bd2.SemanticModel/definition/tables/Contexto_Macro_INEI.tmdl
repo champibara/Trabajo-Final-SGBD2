@@ -1,0 +1,53 @@
+table Contexto_Macro_INEI
+	lineageTag: c1000001-0000-4000-8000-000000000001
+
+	column ANIO
+		dataType: int64
+		formatString: 0
+		lineageTag: c1000002-0000-4000-8000-000000000002
+		summarizeBy: none
+		sourceColumn: ANIO
+
+		annotation SummarizationSetBy = User
+
+	column PBI_Nominal_Mill
+		dataType: double
+		formatString: #,0
+		lineageTag: c1000003-0000-4000-8000-000000000003
+		summarizeBy: sum
+		sourceColumn: PBI_Nominal_Mill
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tasa_Pobreza_Monetaria
+		dataType: double
+		formatString: 0.0%
+		lineageTag: c1000004-0000-4000-8000-000000000004
+		summarizeBy: average
+		sourceColumn: Tasa_Pobreza_Monetaria
+
+		annotation SummarizationSetBy = User
+
+	partition Contexto_Macro_INEI = m
+		mode: import
+		queryGroup: 03_Data_Mart
+		source =
+				let
+				    Source = #table(
+				        type table [
+				            ANIO = Int64.Type,
+				            PBI_Nominal_Mill = number,
+				            Tasa_Pobreza_Monetaria = number
+				        ],
+				        {
+				            {2021, 892247, 0.259},
+				            {2022, 952398, 0.275},
+				            {2023, 1018134, 0.290},
+				            {2024, 1109217, 0.276},
+				            {2025, 1214045, 0.257}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

@@ -51,6 +51,9 @@ ref table Fact_Empleo
 ref table Medidas
 ref table Poblacion_Distrital
 ref table Poblacion_Departamento
+ref table Param_Formalizacion
+ref table Contexto_Macro_INEI
+ref table Serie_Anios_Proyeccion
 
 ref role Directivo_Nacional
 ref role Analista_Regional

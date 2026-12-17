@@ -1,0 +1,25 @@
+table Serie_Anios_Proyeccion
+	lineageTag: d2026001-0000-4000-8000-000000000001
+
+	column ANIO
+		dataType: int64
+		formatString: 0
+		lineageTag: d2026002-0000-4000-8000-000000000002
+		summarizeBy: none
+		sourceColumn: ANIO
+
+		annotation SummarizationSetBy = User
+
+	partition Serie_Anios_Proyeccion = m
+		mode: import
+		queryGroup: 03_Data_Mart
+		source =
+				let
+				    Source = #table(
+				        type table [ANIO = Int64.Type],
+				        {{2021}, {2022}, {2023}, {2024}, {2025}, {2026}}
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

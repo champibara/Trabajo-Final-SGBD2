@@ -1,5 +1,5 @@
 /// Ruta principal del proyecto (carpeta del repositorio ETL_bd2 en este equipo)
-expression pRootPath = "C:\Séptimo Ciclo\SGBD2\Trabajo Final\ETL_bd2" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
+expression pRootPath = "C:\Users\ASUS\Desktop\BD2-PROYECTO-FINAL" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
 	lineageTag: 74abc204-2918-4d72-8bbd-69b64d33d263
 	queryGroup: 00_Parameters
 
@@ -516,7 +516,7 @@ expression Stg_ENAHO_Clean =
 	annotation PBI_ResultType = Table
 
 /// Ruta completa del CSV con la informalidad reconstruida 2021-2025 (ocupinf_reconstruido.csv)
-expression pRutaOcupinf = "C:\Séptimo Ciclo\SGBD2\Trabajo Final\Entregables\ocupinf_reconstruido.csv" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
+expression pRutaOcupinf = "C:\Users\ASUS\Desktop\BD2-PROYECTO-FINAL\Data\Entregables\ocupinf_reconstruido.csv" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
 	lineageTag: dd682c7d-e2ba-4ad2-99de-1d3b9c8a9605
 	queryGroup: 00_Parameters
 
@@ -570,7 +570,7 @@ expression Raw_OCUPINF_Reconstruido =
 	queryGroup: 01_Raw
 
 /// Carpeta con los XLSX de poblacion del INEI (proyeccion distrital 2018-2026 y Lib1722 cap0201)
-expression pRutaDatosINEI = "C:\Séptimo Ciclo\SGBD2\Trabajo Final\Datos_INEI" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
+expression pRutaDatosINEI = "C:\Users\ASUS\Desktop\BD2-PROYECTO-FINAL\Data\Datos_INEI" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
 	lineageTag: 43915af1-6377-4d48-acd1-ec0c77faa2c5
 	queryGroup: 00_Parameters
 
